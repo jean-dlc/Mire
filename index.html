@@ -43,19 +43,27 @@ body{
   max-width:560px;
   min-height:100dvh;
   margin:auto;
-  padding:20px 16px calc(36px + env(safe-area-inset-bottom));
+  padding:20px 16px calc(28px + env(safe-area-inset-bottom));
   display:flex;
   flex-direction:column;
-  justify-content:space-between;
-  gap:24px;
+  justify-content:center;
+  gap:28px;
+  position:relative;
   background:
-    radial-gradient(110% 42% at 50% 18%,var(--tint),transparent 70%),
+    radial-gradient(110% 42% at 50% 24%,var(--tint),transparent 70%),
     var(--bg);
 }
 .topbar{
+  position:fixed;
+  top:max(14px,env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  width:min(560px,100%);
+  padding:0 16px;
   display:flex;
   align-items:center;
   gap:8px;
+  z-index:2;
 }
 h1{font-size:20px;margin:0;letter-spacing:-.02em}
 .badge{
@@ -70,7 +78,7 @@ h1{font-size:20px;margin:0;letter-spacing:-.02em}
   display:flex;
   justify-content:center;
   align-items:center;
-  padding:8px 0 4px;
+  padding-top:24px;
 }
 .hero img{
   width:clamp(196px,80vw,368px);
@@ -85,7 +93,6 @@ h1{font-size:20px;margin:0;letter-spacing:-.02em}
 .cards{
   display:grid;
   gap:12px;
-  margin-top:auto;
 }
 a.card{
   display:flex;
