@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b7a66">
+<link rel="icon" href="./logo/MIRE_logo.png" type="image/png">
+<link rel="apple-touch-icon" href="./logo/MIRE_logo.png">
+<title>Mire — Activité sportive</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff;--danger:#b84a4a}
+@media(prefers-color-scheme:dark){:root{--bg:#101a18;--s:#192522;--t:#e8f1ee;--m:#97aaa4;--l:#31433e;--a:#46c2a6;--on:#06231d;--danger:#e06c6c}}
+*{box-sizing:border-box}
+body{font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);max-width:560px;margin:auto;padding:14px 14px calc(64px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+section{background:var(--s);border-radius:12px;padding:12px;margin-top:10px;border:1px solid var(--l);border-left:4px solid var(--a)}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--l);border-radius:10px;padding:9px 11px;min-height:42px}
+input,select,textarea{width:100%}
+textarea{min-height:74px;resize:vertical}
+button{background:var(--s);cursor:pointer;touch-action:manipulation}
+button.on{background:var(--a);border-color:var(--a);color:var(--on);font-weight:600}
+button.sm{min-height:34px;padding:5px 10px;font-size:13px;border-radius:8px}
+button.danger{border-color:var(--danger);color:var(--danger)}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--a);color:var(--on);font-weight:600}
+.g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zone-row{display:grid;grid-template-columns:1.3fr .9fr .9fr auto;gap:6px;margin-top:8px;align-items:center}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--l)}
+.pill{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--l);color:var(--m)}
+.pill.ok{background:color-mix(in srgb,var(--a) 16%,transparent);border-color:var(--a);color:var(--t);font-weight:600}
+small{color:var(--m)}
+.confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
+.confirm-card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;max-width:400px;width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
+    <h1>Activité</h1>
+    <span class="badge">SPORT</span>
+  </div>
+  <a class="row" href="./index.html" style="text-decoration:none;color:var(--a);font-weight:600">← Hub</a>
+</header>
+<small id="status">Annotations humaines uniquement — pas de recopie Garmin.</small>
+
+<form id="form">
+  <section>
+    <h2>Ancrage (jointure post-prod)</h2>
+    <div class="grid2">
+      <label><small>Date</small><input type="date" id="date" required></label>
+      <label><small>Ordre du jour</small>
+        <select id="ordre">
+          <option value="1">1re activité</option>
+          <option value="2">2e activité</option>
+          <option value="3">3e activité</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <label><small>Heure approx. (si cheval minuit)</small><input type="time" id="heureApprox"></label>
+      <label><small>ID Garmin (optionnel)</small><input type="text" id="garminId" placeholder="rempli au fusionnement"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Nutrition</h2>
+    <div class="grid2">
+      <label><small>Gels + km approx.</small><input type="text" id="gels" placeholder="ex. 2 @ km 18, 34"></label>
+      <label><small>Caféine</small>
+        <select id="cafeine">
+          <option value="non">Non</option>
+          <option value="partielle">Partielle</option>
+          <option value="oui">Oui</option>
+        </select>
+      </label>
+    </div>
+    <label style="display:block;margin-top:8px"><small>Boisson</small><input type="text" id="boisson" placeholder="eau, isotonique, flasque..."></label>
+  </section>
+
+  <section>
+    <h2>Terrain &amp; zones (entrée / sortie)</h2>
+    <div class="grid2">
+      <label><small>Surface dominante</small>
+        <select id="surface">
+          <option value="sec">Sec / roulant</option>
+          <option value="humide">Humide</option>
+          <option value="gras">Glissant / gras</option>
+          <option value="bourbier">Bourbier / appui ruiné</option>
+          <option value="cailloux">Cailloux / cassant</option>
+          <option value="mixte">Mixte</option>
+        </select>
+      </label>
+      <label><small>Frein principal</small>
+        <select id="frein">
+          <option value="aucun">Aucun</option>
+          <option value="glisse">Glisse / patinage</option>
+          <option value="marches">Relances / marches</option>
+          <option value="pose_pied">Pose de pied / racines</option>
+          <option value="gel_neige">Gel / neige</option>
+        </select>
+      </label>
+    </div>
+    <label style="display:block;margin-top:8px"><small>Fiabilité de la saisie</small>
+      <select id="fiabilite">
+        <option value="fiable">Fiable</option>
+        <option value="douteux">Douteux (à recaler sur .fit)</option>
+      </select>
+    </label>
+    <div id="zones"></div>
+    <div class="g"><button type="button" class="sm" id="addZone">+ Zone entrée → sortie</button></div>
+  </section>
+
+  <section>
+    <h2>Note courte / incident</h2>
+    <textarea id="notes" placeholder="Ex. mur de boue en montée, marche forcée, glissade..."></textarea>
+  </section>
+
+  <div class="g">
+    <button type="submit" class="on">Enregistrer la fiche</button>
+    <button type="button" id="expJson">Exporter JSON</button>
+    <button type="button" id="expCsv">Exporter CSV</button>
+    <button type="button" id="impBtn">Importer JSON</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+</form>
+
+<section>
+  <h2>Fiches enregistrées</h2>
+  <div id="list"><small>Aucune fiche.</small></div>
+</section>
+
+<div id="modalRoot"></div>
+
+<script>
+const KEY='mire_v5_activites',$=id=>document.getElementById(id);
+let pending=null;
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
+function saveAll(arr){localStorage.setItem(KEY,JSON.stringify(arr));$('status').textContent='Enregistré'}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`)}
+
+function addZone(z={}){
+  const row=document.createElement('div');
+  row.className='zone-row';
+  row.innerHTML=`
+    <input type="text" class="z-lbl" placeholder="Zone / Tour" value="${esc(z.label||'')}">
+    <input type="text" class="z-in" placeholder="Entrée" value="${esc(z.in||'')}">
+    <input type="text" class="z-out" placeholder="Sortie" value="${esc(z.out||'')}">
+    <button type="button" class="sm danger">×</button>
+  `;
+  row.querySelector('button').onclick=()=>row.remove();
+  $('zones').appendChild(row);
+}
+
+function askDouble(title,body,fn){
+  pending={title,body,fn,step:1};
+  renderModal();
+}
+function renderModal(){
+  if(!pending){$('modalRoot').innerHTML='';return}
+  $('modalRoot').innerHTML=`<div class="confirm-modal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2>${esc(pending.title)}</h2>
+      <p style="color:var(--m);font-size:14px">${esc(pending.body)}</p>
+      <div class="row" style="margin-top:12px">
+        <button type="button" onclick="pending=null;renderModal()">Annuler</button>
+        <button type="button" class="danger" onclick="stepConfirm()">${pending.step===1?'Étape 1/2 : Confirmer':'Étape 2/2 : Supprimer'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function stepConfirm(){
+  if(!pending)return;
+  if(pending.step===1){pending.step=2;renderModal();return}
+  const fn=pending.fn;pending=null;renderModal();fn();
+}
+
+function renderList(){
+  const arr=load();
+  if(!arr.length){$('list').innerHTML='<small>Aucune fiche.</small>';return}
+  $('list').innerHTML=arr.slice().reverse().map(x=>`
+    <div class="item">
+      <div>
+        <strong>${esc(x.date)} #${esc(x.ordre)}</strong>
+        <span class="pill ${x.fiabilite==='fiable'?'ok':''}">${esc(x.fiabilite)}</span>
+        <div><small>${esc(x.surface)} · frein: ${esc(x.frein)} · gels: ${esc(x.gels||'—')} · zones: ${(x.zones||[]).length}</small></div>
+      </div>
+      <button type="button" class="sm danger" onclick="delEntry('${esc(x.id)}')">Supprimer</button>
+    </div>
+  `).join('');
+}
+
+window.delEntry=id=>{
+  askDouble('Supprimer cette fiche ?','Double validation requise.',()=>{
+    saveAll(load().filter(x=>x.id!==id));
+    renderList();
+  });
+};
+
+$('addZone').onclick=()=>addZone();
+
+$('form').onsubmit=ev=>{
+  ev.preventDefault();
+  const zones=[...$('zones').querySelectorAll('.zone-row')].map(r=>({
+    label:r.querySelector('.z-lbl').value.trim(),
+    in:r.querySelector('.z-in').value.trim(),
+    out:r.querySelector('.z-out').value.trim()
+  })).filter(z=>z.label||z.in||z.out);
+
+  const entry={
+    id:crypto.randomUUID(),
+    date:$('date').value,
+    ordre:Number($('ordre').value),
+    heureApprox:$('heureApprox').value||null,
+    garmin_id:$('garminId').value.trim()||null,
+    gels:$('gels').value.trim(),
+    cafeine:$('cafeine').value,
+    boisson:$('boisson').value.trim(),
+    surface:$('surface').value,
+    frein:$('frein').value,
+    fiabilite:$('fiabilite').value,
+    zones,
+    notes:$('notes').value.trim(),
+    updated_at:new Date().toISOString()
+  };
+  const arr=load();
+  arr.push(entry);
+  saveAll(arr);
+  renderList();
+  ev.target.reset();
+  $('date').valueAsDate=new Date();
+  $('zones').innerHTML='';
+  addZone();
+};
+
+function dl(name,content,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();
+}
+$('expJson').onclick=()=>dl('mire_activites.json',JSON.stringify(load(),null,2),'application/json');
+$('expCsv').onclick=()=>{
+  const cols=['id','date','ordre','heureApprox','garmin_id','gels','cafeine','boisson','surface','frein','fiabilite','zones_json','notes'];
+  const lines=[cols.join(','),...load().map(r=>cols.map(c=>`"${String(c==='zones_json'?JSON.stringify(r.zones||[]):(r[c]??'')).replaceAll('"','""')}"`).join(','))];
+  dl('mire_activites.csv',lines.join('\n'),'text/csv;charset=utf-8');
+};
+$('impBtn').onclick=()=>$('impFile').click();
+$('impFile').onchange=async ev=>{
+  const f=ev.target.files?.[0];if(!f)return;
+  try{
+    const parsed=JSON.parse(await f.text());
+    if(!Array.isArray(parsed))throw new Error();
+    const map=new Map(load().map(x=>[x.id,x]));
+    for(const item of parsed)if(item?.id)map.set(item.id,item);
+    saveAll([...map.values()]);
+    renderList();
+  }catch{$('status').textContent='Import JSON invalide'}
+  ev.target.value='';
+};
+
+$('date').valueAsDate=new Date();
+addZone();
+renderList();
+</script>
+</body>
+</html>
