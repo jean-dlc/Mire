@@ -47,7 +47,8 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 .stroop-word{background:#111;font-size:clamp(32px,10vw,46px);font-weight:800;padding:34px 12px;border-radius:12px;text-align:center;letter-spacing:2px}
 .stroop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stroop-grid button{min-height:60px;font-size:16px;font-weight:600}
-.big-pad{width:100%;min-height:220px;height:min(44dvh,280px);font-size:24px;font-weight:700;border-radius:16px}
+.big-pad{width:100%;min-height:220px;height:min(44dvh,280px);font-size:22px;font-weight:700;border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px}
+.anchor-dot{width:88px;height:88px;border-radius:999px;border:3px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;letter-spacing:.5px}
 .confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
 .confirm-card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;max-width:400px;width:100%}
 </style>
@@ -393,40 +394,85 @@ function answer(c){
   closeOverlay();
 }
 
+/* Test de réaction par décollage sur point fixe (tolérance 18 px avant signal vert) */
+const ANCHOR_TOLERANCE_PX=18;
 function react(){
   startCountdown('react',gen=>{
     if(gen!==testGen)return;
-    R={n:[],t:0,early:false,gen};
+    R={n:[],phase:'anchor',anchorX:0,anchorY:0,goAt:0,early:false,gen};
     overlayMode='react';
-    wait();
+    renderOverlay();
   });
 }
-function wait(){
+function armReactionWait(c){
   clearTimeout(waitTimer);
-  const c=R;
-  if(!c||c.gen!==testGen)return;
-  c.t=0;
+  if(R!==c||c.gen!==testGen)return;
+  c.phase='wait';
+  c.goAt=0;
+  c.early=false;
   renderOverlay();
-  waitTimer=setTimeout(()=>{if(R!==c||c.gen!==testGen)return;c.t=performance.now();renderOverlay()},1500+Math.random()*2500);
+  waitTimer=setTimeout(()=>{
+    if(R!==c||c.gen!==testGen||c.phase!=='wait')return;
+    c.phase='go';
+    c.goAt=performance.now();
+    renderOverlay();
+  },1500+Math.random()*2500);
 }
-function touch(){
+function reactDown(ev){
   const c=R;
   if(!c||c.gen!==testGen)return;
-  if(!c.t){
+  if(c.phase==='anchor'||c.phase==='early'){
+    try{ev.currentTarget?.setPointerCapture?.(ev.pointerId)}catch{}
+    c.anchorX=ev.clientX;
+    c.anchorY=ev.clientY;
+    armReactionWait(c);
+  }
+}
+function reactMove(ev){
+  const c=R;
+  if(!c||c.gen!==testGen||c.phase!=='wait')return;
+  const dx=ev.clientX-c.anchorX,dy=ev.clientY-c.anchorY;
+  if(Math.hypot(dx,dy)>ANCHOR_TOLERANCE_PX){
     clearTimeout(waitTimer);
+    c.phase='early';
     c.early=true;
     renderOverlay();
-    waitTimer=setTimeout(()=>{if(R===c&&c.gen===testGen){c.early=false;wait()}},750);
+    waitTimer=setTimeout(()=>{
+      if(R===c&&c.gen===testGen&&c.phase==='early'){c.phase='anchor';renderOverlay()}
+    },750);
+  }
+}
+function reactUp(){
+  const c=R;
+  if(!c||c.gen!==testGen)return;
+  if(c.phase==='wait'){
+    clearTimeout(waitTimer);
+    c.phase='early';
+    c.early=true;
+    renderOverlay();
+    waitTimer=setTimeout(()=>{
+      if(R===c&&c.gen===testGen&&c.phase==='early'){c.phase='anchor';renderOverlay()}
+    },750);
     return;
   }
-  c.early=false;
-  c.n.push(performance.now()-c.t);
-  if(c.n.length<5)return wait();
-  c.n.sort((a,b)=>a-b);
-  e.reaction={temps_median_ms:Math.round(c.n[2]),heure:nowHM()};
-  e.reaction_ms=e.reaction.temps_median_ms;
-  save();
-  closeOverlay();
+  if(c.phase==='go'&&c.goAt){
+    const rt=performance.now()-c.goAt;
+    c.goAt=0;
+    c.early=false;
+    c.n.push(rt);
+    if(c.n.length<5){
+      c.phase='anchor';
+      renderOverlay();
+      return;
+    }
+    clearTestTimers();
+    const sorted=[...c.n].sort((a,b)=>a-b);
+    const med=Math.round(sorted[2]);
+    e.reaction={temps_median_ms:med,heure:nowHM(),mode:'ancrage_fixe'};
+    e.reaction_ms=med;
+    save();
+    closeOverlay();
+  }
 }
 
 function tapping(){
@@ -472,12 +518,17 @@ function renderOverlay(){
       <div class="stroop-grid">${Object.keys(COL).map(c=>`<button type="button" onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
     </div></div>`;
   }else if(overlayMode==='react'&&R){
-    const ready=!!R.t;
-    const msg=R.early?'Trop tôt…':(ready?'TOUCHE !':'Attends le vert…');
+    let bg='var(--s)',fg='var(--t)',title='POSE LE DOIGT',sub='Maintiens appuyé sur le point fixe';
+    if(R.phase==='wait'){title='GARDE APPUYÉ…';sub='Attends le vert sans lever le doigt'}
+    else if(R.phase==='go'){bg='#1f9d55';fg='#fff';title='LÈVE !';sub='Décolle ton doigt immédiatement'}
+    else if(R.phase==='early'){bg='#7c2d12';fg='#fff';title='Trop tôt…';sub='Attends le vert avant de lever'}
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
-      <div class="row"><strong>Réaction</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
+      <div class="row"><strong>Réaction (point fixe)</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
       <p class="overlay-sub">Essai ${R.n.length+1} / 5</p>
-      <button type="button" class="big-pad" style="background:${ready?'#1f9d55':'var(--s)'};color:${ready?'#fff':'var(--t)'}" onpointerdown="touch()">${msg}</button>
+      <button type="button" class="big-pad" style="background:${bg};color:${fg}" onpointerdown="reactDown(event)" onpointermove="reactMove(event)" onpointerup="reactUp()" onpointercancel="reactUp()">
+        <span class="anchor-dot">${esc(title)}</span>
+        <span style="font-size:14px;font-weight:500;opacity:.92">${esc(sub)}</span>
+      </button>
     </div></div>`;
   }else if(overlayMode==='tapping'&&P){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
@@ -552,11 +603,11 @@ function render(){
   }
   if(step==2)h='<section><small>Une fois par jour, le soir. Le sommeil est celui de la nuit qui précède la date ; le reste porte sur la journée entière.</small></section>'+notes()+'<section><textarea rows="3" placeholder="Ce qui a compté aujourd’hui" onchange="e.note=this.value;save()">'+esc(e.note)+'</textarea></section>';
   if(step==3){
-    const rVal=e.reaction?.temps_median_ms??e.reaction_ms,rHeure=e.reaction?.heure;
+    const rVal=e.reaction?.temps_median_ms??e.reaction_ms,rHeure=e.reaction?.heure,rMode=e.reaction?.mode;
     const tVal=e.tapping?.appuis??e.tapping_10s,tHeure=e.tapping?.heure;
     h='<section><small>Décompte de 3 s + plein écran.</small></section>'
     +'<section><div class="row"><h2>Test de Stroop</h2>'+(e.stroop?`<button type="button" class="sm danger" onclick="deleteTest(\'stroop\')">Supprimer</button>`:'')+'</div>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button type="button" onclick="stroop()">Start</button></div></section>'
-    +'<section><div class="row"><h2>Temps de réaction</h2>'+(rVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'reaction\')">Supprimer</button>`:'')+'</div>'+(rVal!=null?`<p>${rVal} ms${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Touche dès que ça passe au vert.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
+    +'<section><div class="row"><h2>Temps de réaction</h2>'+(rVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'reaction\')">Supprimer</button>`:'')+'</div>'+(rVal!=null?`<p>${rVal} ms${rMode==='ancrage_fixe'?' (point fixe)':''}${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Pose le doigt sur le point fixe, attends le vert, puis lève.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
     +'<section><div class="row"><h2>Tapping 10 s</h2>'+(tVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'tapping\')">Supprimer</button>`:'')+'</div>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button type="button" onclick="tapping()">Start</button></div></section>';
   }
   $('main').innerHTML=h;
