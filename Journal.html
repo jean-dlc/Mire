@@ -265,6 +265,7 @@ function confirmRemoveItem(cat,key,label){
     }
   );
 }
+
 function restoreItem(cat,key){
   U.hidden[cat]=(U.hidden[cat]||[]).filter(x=>x!==key);
   garde();applique();render();
