@@ -1,7 +1,7 @@
 {
   "name": "Mire",
   "short_name": "Mire",
-  "start_url": "./test.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#101a18",
   "theme_color": "#0b7a66",
