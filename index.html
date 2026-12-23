@@ -40,6 +40,12 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 .mgr-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--l)}
 .mgr-item:last-child{border-bottom:none}
 .hidden-list{margin-top:10px;padding-top:8px;border-top:1px dashed var(--l)}
+.time-chips{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.time-pill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--l);border-radius:12px;padding:6px 8px;font-size:13px}
+.time-pill b{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.time-btn{min-height:28px;min-width:28px;padding:0 6px;border-radius:8px;border:1px solid var(--l);background:var(--s);font-weight:700;line-height:1;font-size:12px}
+.time-presets{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.carry-box{padding:10px;border-radius:10px;border:1px solid var(--a);background:var(--bg);margin-bottom:10px}
 .overlay{position:fixed;inset:0;width:100vw;height:100dvh;z-index:50;background:var(--bg);color:var(--t);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 .overlay-box{max-width:480px;width:100%;background:var(--s);border:1px solid var(--l);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .overlay-sub{color:var(--m);font-size:14px;margin:0;text-align:center}
@@ -58,7 +64,7 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
   <div class="row">
     <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
     <h1>Mire</h1>
-    <span class="badge">MAIN</span>
+    <span class="badge">23/12/26</span>
   </div>
   <input type="date" id="date">
 </header>
@@ -92,6 +98,7 @@ const SIZES={saute:'Sauté',leger:'Léger',moyen:'Moyen',copieux:'Copieux'};
 const PORTIONS={proteines:['Protéines','paumes'],feculents:['Féculents','poignées'],legumes_fruits:['Légumes','poings'],gras:['Gras ajouté','pouces']};
 const CTX={domicile:'Maison',travail:'Travail',resto:'Resto / à emporter',invite:'Chez quelqu’un'};
 const BF={cereales:'Céréales / muesli',avoine:'Flocons d’avoine',viennoiserie:'Viennoiserie',beurre_confiture:'Beurre / confiture',jus:'Jus',lait:'Lait',cereales_choco:'Céréales chocolatées',biscuits:'Gâteaux / biscuits',pain:'Pain / tartines',pate_a_tartiner:'Pâte à tartiner',oeufs:'Œufs',laitage:'Fromage blanc / yaourt',fruit:'Fruit'};
+const ENCAS={fruit:'Fruit',laitage:'Yaourt / fromage blanc',noix:'Oléagineux / noix',biscuits:'Gâteaux / biscuits',pain:'Pain / tartine',chocolat:'Chocolat',barre:'Barre / en-cas'};
 const TAGS={amis:'Amis',famille:'Famille',collegues:'Collègues hors travail',rencontre:'Nouvelle rencontre',bar:'Bar',resto_sortie:'Resto entre proches',soiree:'Soirée / fête',culture:'Sortie culturelle',nature:'Nature',ecrans:'Beaucoup d’écrans',jeux:'Jeux vidéo',lecture:'Lecture',projet_perso:'Projet perso',menage_courses:'Ménage / courses',demarches:'Démarches',voyage:'Voyage',seul:'Journée en solo',marche_urbaine:'Marche en ville',velo:'Vélo',debout_long:'Longtemps debout',trajet_long:'Long trajet',sieste:'Sieste',longue_concentration:'Longue concentration',stress_pro:'Stress pro',soiree_tard:'Soirée tardive'};
 const SOIR={soiree:'Soirée / fête',soiree_tard:'Soirée tardive',bar:'Bar',resto_sortie:'Resto entre proches',ecrans:'Beaucoup d’écrans',jeux:'Jeux vidéo',lecture:'Lecture',amis:'Amis',famille:'Famille'};
 const COUNT={cafes:['Cafés',1],thes:['Thés / infusions',1],alcool_verres:['Verres d’alcool',1],eau_litres:['Eau (L)',.5]};
@@ -125,36 +132,39 @@ const DOSE=info('Comment doser',list([
   '<b>Gras ajouté, 1 pouce</b> : 1 c.à.s. huile, beurre, sauce, fromage, noix.'
 ]));
 
+const nowHour=()=>String(new Date().getHours()).padStart(2,'0')+':00';
 const nowHM=()=>new Date().toTimeString().slice(0,5);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const cle=n=>'x_'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_');
 const net=n=>String(n).replace(/[<>"'`&\\]/g,'’').trim();
 
 const PK='mire_v5_perso';
-const CAT_KEYS=['petit_dej','desserts','boissons','plats','types_jour','siestes','durees_sieste','activites','soiree','emotions'];
+const CAT_KEYS=['petit_dej','encas','desserts','boissons','plats','types_jour','siestes','durees_sieste','activites','soiree','emotions'];
 const VIDE={
-  petit_dej:[],desserts:[],boissons:[],plats:{},types_jour:[],siestes:[],durees_sieste:[],activites:[],soiree:[],emotions:[],
+  petit_dej:[],encas:[],desserts:[],boissons:[],plats:{},types_jour:[],siestes:[],durees_sieste:[],activites:[],soiree:[],emotions:[],
+  genes_catalogue:[],
   hidden:Object.fromEntries(CAT_KEYS.map(k=>[k,[]]))
 };
 let U=structuredClone(VIDE);
 try{
   const rawU=JSON.parse(localStorage.getItem(PK))||{};
-  U={...structuredClone(VIDE),...rawU,hidden:{...structuredClone(VIDE.hidden),...(rawU.hidden||{})}};
+  U={...structuredClone(VIDE),...rawU,genes_catalogue:rawU.genes_catalogue||[],hidden:{...structuredClone(VIDE.hidden),...(rawU.hidden||{})}};
 }catch{}
 function garde(){try{localStorage.setItem(PK,JSON.stringify(U))}catch{$('status').textContent='Ajout non enregistré'}}
 
 const BASE={
-  BF:{...BF},DESSERT:{...DESSERT},COUNT:{...COUNT},PLATS:{...PLATS},
+  BF:{...BF},ENCAS:{...ENCAS},DESSERT:{...DESSERT},COUNT:{...COUNT},PLATS:{...PLATS},
   TYPE_JOUR:{...TYPE_JOUR},SIESTE:{...SIESTE},DUREE:{...DUREE},TAGS:{...TAGS},SOIR:{...SOIR},MOTS:[...MOTS]
 };
 
 function applique(){
   const resetMap=(obj,base)=>{for(const k of Object.keys(obj))if(!(k in base))delete obj[k];Object.assign(obj,base)};
-  resetMap(BF,BASE.BF);resetMap(DESSERT,BASE.DESSERT);resetMap(COUNT,BASE.COUNT);resetMap(PLATS,BASE.PLATS);
+  resetMap(BF,BASE.BF);resetMap(ENCAS,BASE.ENCAS);resetMap(DESSERT,BASE.DESSERT);resetMap(COUNT,BASE.COUNT);resetMap(PLATS,BASE.PLATS);
   resetMap(TYPE_JOUR,BASE.TYPE_JOUR);resetMap(SIESTE,BASE.SIESTE);resetMap(DUREE,BASE.DUREE);resetMap(TAGS,BASE.TAGS);resetMap(SOIR,BASE.SOIR);
   MOTS.length=0;MOTS.push(...BASE.MOTS);
 
   for(const n of (U.petit_dej||[])){const s=net(n);if(s)BF[cle(s)]=s}
+  for(const n of (U.encas||[])){const s=net(n);if(s)ENCAS[cle(s)]=s}
   for(const n of (U.desserts||[])){const s=net(n);if(s)DESSERT[cle(s)]=s}
   for(const n of (U.boissons||[])){const s=net(n);if(s)COUNT[cle(s)]=[s,1]}
   for(const n in (U.plats||{}))PLATS[net(n)]=U.plats[n];
@@ -165,7 +175,7 @@ function applique(){
   for(const n of (U.soiree||[])){const s=net(n);if(s)SOIR[cle(s)]=s}
   for(const n of (U.emotions||[])){const s=net(n);if(s&&!MOTS.includes(s))MOTS.push(s)}
 
-  const maps={petit_dej:BF,desserts:DESSERT,boissons:COUNT,plats:PLATS,types_jour:TYPE_JOUR,siestes:SIESTE,durees_sieste:DUREE,activites:TAGS,soiree:SOIR};
+  const maps={petit_dej:BF,encas:ENCAS,desserts:DESSERT,boissons:COUNT,plats:PLATS,types_jour:TYPE_JOUR,siestes:SIESTE,durees_sieste:DUREE,activites:TAGS,soiree:SOIR};
   for(const [cat,obj] of Object.entries(maps)){
     for(const k of (U.hidden[cat]||[]))delete obj[k];
   }
@@ -236,6 +246,7 @@ function restoreItem(cat,key){
 
 function catEntries(cat){
   if(cat==='petit_dej')return Object.entries(BF);
+  if(cat==='encas')return Object.entries(ENCAS);
   if(cat==='desserts')return Object.entries(DESSERT);
   if(cat==='boissons')return Object.entries(COUNT).map(([k,[n]])=>[k,n]);
   if(cat==='plats')return Object.keys(PLATS).map(n=>[n,n]);
@@ -263,7 +274,7 @@ function resetNutrition(scope){
     `Reset nutrition (${label})`,
     'Double validation requise pour remettre à zéro les portions, aliments, desserts et cadres.',
     ()=>{
-      if(scope==='all'){e.meals={};for(const k of Object.keys(COUNT))delete e.counters[k]}
+      if(scope==='all'){e.meals={};for(const k of Object.keys(COUNT))delete e.counters[k];e.cafe_heures=[];e.alcool_heures=[]}
       else delete e.meals[scope];
       save();render();
     }
@@ -299,13 +310,17 @@ let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=
 const today=()=>new Date().toLocaleDateString('sv');
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 function store(all){try{localStorage.setItem(KEY,JSON.stringify(all));$('status').textContent='Enregistré'}catch{$('status').textContent='Échec de l’enregistrement'}refreshMonths();hist()}
-const blank=d=>({schema_version:'5.0',date:d,meals:{},tags:[],soir:[],counters:{},echelles:{},note:''});
+const blank=d=>({schema_version:'5.0',date:d,meals:{},tags:[],soir:[],counters:{},cafe_heures:[],alcool_heures:[],echelles:{},genes:[],genes_dismissed:[],note:''});
 const meal=k=>e.meals[k]||(e.meals[k]={taille:null,cadre:null,portions:{},items:[],texte:''});
 function save(){e.updated_at=new Date().toISOString();const a=load();const cur=a[e.date];if(cur?.updated_at && cur.updated_at>e.updated_at){e.updated_at=new Date(Date.parse(cur.updated_at)+1000).toISOString()}a[e.date]=e;store(a)}
 function migrateEntry(raw,d){
   const base=blank(d);
   const merged={...base,...(raw||{})};
   merged.soir=merged.soir||[];
+  merged.cafe_heures=Array.isArray(merged.cafe_heures)?merged.cafe_heures:[];
+  merged.alcool_heures=Array.isArray(merged.alcool_heures)?merged.alcool_heures:[];
+  merged.genes=Array.isArray(merged.genes)?merged.genes:[];
+  merged.genes_dismissed=Array.isArray(merged.genes_dismissed)?merged.genes_dismissed:[];
   const ec={...(raw?.echelles5||{}),...(raw?.echelles||{})};
   if(ec.courbatures!=null && ec.courbatures>COURBATURES_MAX)ec.courbatures=Math.min(COURBATURES_MAX,Math.max(1,Math.round(ec.courbatures/2)));
   merged.echelles=ec;
@@ -324,7 +339,111 @@ function setf(f,v){e[f]=e[f]===v?null:v;save();render()}
 function sport(f,v){e.sport=e.sport||{};e.sport[f]=v;save();render()}
 function mot(i){const v=MOTS[i],a=e.mots=e.mots||[];if(!a.includes(v)&&a.length>=3){$('status').textContent='3 émotions maximum';return}flip(a,v)}
 function flip(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save();render()}
-function count(k,d){e.counters[k]=Math.max(0,(e.counters[k]||0)+d);save();render()}
+
+/* Boissons + heures pleines (cafés & alcool) */
+const HOUR_LOG_MAP={cafes:'cafe_heures',alcool_verres:'alcool_heures'};
+function count(k,d){
+  const cur=Math.max(0,(e.counters[k]||0)+d);
+  e.counters[k]=cur;
+  const logKey=HOUR_LOG_MAP[k];
+  if(logKey){
+    e[logKey]=e[logKey]||[];
+    if(d>0){
+      const steps=Math.max(1,Math.round(d));
+      for(let i=0;i<steps;i++)e[logKey].push(nowHour());
+    }else if(d<0){
+      const removeCount=Math.min(e[logKey].length,Math.max(1,Math.round(-d)));
+      e[logKey].splice(-removeCount,removeCount);
+    }
+  }
+  save();render();
+}
+function stepDrinkHour(logKey,idx,delta){
+  e[logKey]=e[logKey]||[];
+  const cur=e[logKey][idx]||'12:00';
+  const h=(parseInt(cur.slice(0,2),10)+delta+24)%24;
+  e[logKey][idx]=String(h).padStart(2,'0')+':00';
+  save();render();
+}
+function setDrinkHourDirect(logKey,idx,hour){
+  e[logKey]=e[logKey]||[];
+  const h=Math.min(23,Math.max(0,parseInt(hour,10)||0));
+  e[logKey][idx]=String(h).padStart(2,'0')+':00';
+  save();render();
+}
+function setAllDrinkHours(logKey,hour){
+  e[logKey]=e[logKey]||[];
+  const h=String(Math.min(23,Math.max(0,parseInt(hour,10)||0))).padStart(2,'0')+':00';
+  e[logKey]=e[logKey].map(()=>h);
+  save();render();
+}
+
+/* Gênes / douleurs localisées + relance J+1 */
+function upsertCatalogue(zone,intensite){
+  const clean=net(zone);if(!clean)return;
+  const idx=U.genes_catalogue.findIndex(x=>x.zone.toLowerCase()===clean.toLowerCase());
+  const entry={zone:clean,intensite:Number(intensite)||1,maj:e.date};
+  if(idx>=0)U.genes_catalogue[idx]=entry;
+  else U.genes_catalogue.unshift(entry);
+  garde();
+}
+function addGene(zoneVal,intensiteVal){
+  const zone=net(zoneVal);if(!zone){$('status').textContent='Indique une zone ou gêne';return}
+  const intensite=Math.min(10,Math.max(1,Number(intensiteVal)||1));
+  e.genes=e.genes||[];
+  const id='g_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  e.genes.push({id,zone,intensite,active:true});
+  upsertCatalogue(zone,intensite);
+  save();render();
+}
+function setGeneIntensity(id,val){
+  const g=(e.genes||[]).find(x=>x.id===id);if(!g)return;
+  g.intensite=Math.min(10,Math.max(1,Number(val)||1));
+  upsertCatalogue(g.zone,g.intensite);
+  save();render();
+}
+function toggleGeneActive(id){
+  const g=(e.genes||[]).find(x=>x.id===id);if(!g)return;
+  g.active=!g.active;
+  upsertCatalogue(g.zone,g.intensite);
+  save();render();
+}
+function removeGene(id){
+  e.genes=(e.genes||[]).filter(x=>x.id!==id);
+  save();render();
+}
+function prevDayGenes(){
+  const d=new Date(e.date+'T12:00');
+  d.setDate(d.getDate()-1);
+  const prevKey=d.toLocaleDateString('sv');
+  const prev=load()[prevKey];
+  if(!prev?.genes?.length)return[];
+  const currentZones=new Set((e.genes||[]).map(x=>x.zone.toLowerCase()));
+  const dismissed=new Set(e.genes_dismissed||[]);
+  return prev.genes.filter(g=>g.active && !currentZones.has(g.zone.toLowerCase()) && !dismissed.has(g.id));
+}
+function carryGene(id,keep){
+  const d=new Date(e.date+'T12:00');
+  d.setDate(d.getDate()-1);
+  const prevKey=d.toLocaleDateString('sv');
+  const all=load();
+  const prev=all[prevKey];
+  const src=prev?.genes?.find(x=>x.id===id);
+  if(!src)return;
+  if(keep){
+    e.genes=e.genes||[];
+    e.genes.push({id:'g_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),zone:src.zone,intensite:src.intensite,active:true,reportee_de:prevKey});
+    upsertCatalogue(src.zone,src.intensite);
+  }else{
+    src.active=false;
+    all[prevKey]=prev;
+    e.genes_dismissed=e.genes_dismissed||[];
+    if(!e.genes_dismissed.includes(id))e.genes_dismissed.push(id);
+    try{localStorage.setItem(KEY,JSON.stringify(all))}catch{}
+  }
+  save();render();
+}
+
 function score10(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
 function score5(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
 function yesterday(m){const d=new Date(e.date+'T12:00');d.setDate(d.getDate()-1);const x=load()[d.toLocaleDateString('sv')]?.meals[m];if(!x){$('status').textContent='Rien à copier la veille';return}e.meals[m]=structuredClone(x);save();render()}
@@ -556,30 +675,89 @@ const notes=()=>{
   }).join('');
   const cCur=e.echelles?.courbatures;
   const cBtns=Object.entries(DEF_COURBATURES).map(([n,txt])=>`<button type="button" class="niv ${cCur==n?'on':''}" onclick="score5('courbatures',${n})"><b>${n}/5</b> — ${txt}</button>`).join('');
-  return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`;
+
+  const carry=prevDayGenes();
+  const carryHtml=carry.length?`<div class="carry-box"><small><b>Gêne(s) active(s) la veille — toujours là ?</b></small>${carry.map(g=>`<div class="mgr-item"><span><b>${esc(g.zone)}</b> <small>(${g.intensite}/10)</small></span><div class="row"><button type="button" class="sm on" onclick="carryGene('${g.id}',true)">Oui</button><button type="button" class="sm" onclick="carryGene('${g.id}',false)">Non</button></div></div>`).join('')}</div>`:'';
+
+  const genesList=(e.genes||[]).map(g=>`<div class="mgr-item">
+    <span><b>${esc(g.zone)}</b> <small>${g.active?'active':'terminée'}</small></span>
+    <div class="row">
+      <select aria-label="Intensité" onchange="setGeneIntensity('${g.id}',this.value)" style="min-height:34px;padding:4px 8px">
+        ${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${g.intensite==n?'selected':''}>${n}/10</option>`).join('')}
+      </select>
+      <button type="button" class="sm ${g.active?'on':''}" onclick="toggleGeneActive('${g.id}')">${g.active?'Active':'Réactiver'}</button>
+      <button type="button" class="sm danger" onclick="removeGene('${g.id}')">×</button>
+    </div>
+  </div>`).join('');
+
+  const catPicks=(U.genes_catalogue||[]).slice(0,8).map(c=>`<button type="button" class="sm" onclick="addGene('${esc(c.zone)}',${c.intensite})">+ ${esc(c.zone)} (${c.intensite}/10)</button>`).join('');
+
+  const genesSection=`<section>
+    <h2>Gênes / douleurs localisées <small>(1–10)</small></h2>
+    ${carryHtml}
+    <div class="g">
+      <input id="gene_zone" type="text" placeholder="ex. voûte plantaire gauche, trapèze" maxlength="50" style="flex:2;min-width:180px;margin-top:0">
+      <select id="gene_lvl" aria-label="Intensité" style="width:90px">
+        ${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===2?'selected':''}>${n}/10</option>`).join('')}
+      </select>
+      <button type="button" onclick="addGene($('gene_zone').value,$('gene_lvl').value)">Ajouter</button>
+    </div>
+    ${catPicks?`<div class="g"><small style="width:100%">Repiocher un historique :</small>${catPicks}</div>`:''}
+    <div style="margin-top:8px">${genesList||'<small>Aucune gêne notée aujourd’hui.</small>'}</div>
+  </section>`;
+
+  return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`+genesSection;
 };
 
 function renderHiddenSection(){
-  const labels={petit_dej:'Petit-déjeuner',desserts:'Desserts',boissons:'Boissons',plats:'Plats types',types_jour:'Types de journée',siestes:'Sieste',durees_sieste:'Durée sieste',activites:'Activités',soiree:'Soirée',emotions:'Émotions'};
+  const labels={petit_dej:'Petit-déjeuner',encas:'En-cas',desserts:'Desserts',boissons:'Boissons',plats:'Plats types',types_jour:'Types de journée',siestes:'Sieste',durees_sieste:'Durée sieste',activites:'Activités',soiree:'Soirée',emotions:'Émotions'};
   const rows=CAT_KEYS.flatMap(k=>(U.hidden[k]||[]).map(item=>`<div class="mgr-item"><span><small>${labels[k]} :</small> ${esc(item)}</span><button type="button" class="sm" onclick="restoreItem('${k}','${esc(item)}')">Restaurer</button></div>`));
   if(!rows.length)return '';
   return `<div class="hidden-list"><small>Éléments masqués (récupérables)</small>${rows.join('')}</div>`;
+}
+
+const PRESET_HOURS=logKey=>logKey==='alcool_verres'?[18,19,20,21,22]:[8,10,12,14,16];
+function renderDrinkHours(logKey,prefix){
+  const times=e[logKey]||[];
+  if(!times.length)return '';
+  const presets=PRESET_HOURS(logKey);
+  const bulkHtml=times.length>1
+    ? `<div class="row" style="margin-bottom:2px"><small>Tout caler :</small><div class="g" style="margin-top:0">${presets.map(h=>`<button type="button" class="time-btn" onclick="setAllDrinkHours('${logKey}',${h})">${String(h).padStart(2,'0')}h</button>`).join('')}</div></div>`
+    : '';
+  return `<div class="time-chips">${bulkHtml}${times.map((t,i)=>{
+    const h=/^\d{2}:\d{2}$/.test(t)?parseInt(t.slice(0,2),10):12;
+    const hLbl=String(h).padStart(2,'0')+' h';
+    return `<div class="time-pill">
+      <span>${prefix} #${i+1}</span>
+      <button type="button" class="time-btn" aria-label="Reculer d'une heure" onclick="stepDrinkHour('${logKey}',${i},-1)">−</button>
+      <b>${hLbl}</b>
+      <button type="button" class="time-btn" aria-label="Avancer d'une heure" onclick="stepDrinkHour('${logKey}',${i},1)">+</button>
+      <div class="time-presets">${presets.map(p=>`<button type="button" class="time-btn ${h===p?'on':''}" onclick="setDrinkHourDirect('${logKey}',${i},${p})">${String(p).padStart(2,'0')}h</button>`).join('')}</div>
+    </div>`;
+  }).join('')}</div>`;
 }
 
 function render(){
   const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
   $('nav').innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i==step?'on':''}" onclick="step=${i};render()">${s}</button>`).join('');
   let h='';
-  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
+  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`+(k==='cafes'?renderDrinkHours('cafe_heures','Café'):'')+(k==='alcool_verres'?renderDrinkHours('alcool_heures','Verre'):'')).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
   if(step==0)h=counters+Object.entries(MEALS).map(([m,label])=>{
     const x=e.meals[m]||{portions:{},items:[]};
-    const mgrBtn=m==='petit_dej'?`<button type="button" class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`:(m==='dejeuner'||m==='diner'?`<button type="button" class="sm" onclick="toggleMgr('plats')">Modifier</button>`:'');
+    const mgrBtn=m==='petit_dej'
+      ? `<button type="button" class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`
+      : (m==='encas'
+        ? `<button type="button" class="sm" onclick="toggleMgr('encas')">Modifier</button>`
+        : (m==='dejeuner'||m==='diner'?`<button type="button" class="sm" onclick="toggleMgr('plats')">Modifier</button>`:''));
     const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button type="button" class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
+    const bodyHtml=m==='petit_dej'
+      ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
+      : (m==='encas'
+        ? chips(ENCAS,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('encas','Ajouter un item en-cas',m)
+        : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button type="button" class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>');
     return `<section><div class="row"><h2>${label}</h2><div class="row">${mgrBtn}<button type="button" class="sm" onclick="yesterday('${m}')">Comme hier</button><button type="button" class="sm danger" onclick="resetNutrition('${m}')">Reset</button></div></div>`
     +chips(SIZES,k=>x.taille==k,k=>`setv('${m}','taille','${k}')`)
-    +(m=='petit_dej'
-      ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
-      : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button type="button" class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>')
+    +bodyHtml
     +(m=='dejeuner'||m=='diner'?dessertMgr+chips(DESSERT,k=>x.dessert?.includes(k),k=>`flip(meal('${m}').dessert||(meal('${m}').dessert=[]),'${k}')`)+renderSectionManager('desserts','Ajouter un dessert',m):'')
     +(m=='dejeuner'||m=='diner'?chips(CTX,k=>x.cadre==k,k=>`setv('${m}','cadre','${k}')`):'')
     +`<input type="text" placeholder="Le plat en quelques mots" value="${esc(x.texte)}" onchange="meal('${m}').texte=this.value;save()"></section>`;
@@ -620,8 +798,12 @@ function resumeJour(x){
   const parts=[];
   const mealsCount=Object.values(x.meals||{}).filter(m=>m&&(m.taille||m.texte||(m.items&&m.items.length)||Object.values(m.portions||{}).some(v=>v>0))).length;
   if(mealsCount)parts.push(`${mealsCount} repas`);
+  if(x.cafe_heures?.length)parts.push(`${x.cafe_heures.length} café(s)`);
+  if(x.alcool_heures?.length)parts.push(`${x.alcool_heures.length} verre(s)`);
   const scCount=Object.keys(x.echelles||{}).length;
   if(scCount)parts.push(`${scCount} notes`);
+  const activeGenes=(x.genes||[]).filter(g=>g.active).length;
+  if(activeGenes)parts.push(`${activeGenes} gêne(s)`);
   const tests=[x.stroop&&'Stroop',(x.reaction||x.reaction_ms!=null)&&'Réac',(x.tapping||x.tapping_10s!=null)&&'Tap'].filter(Boolean);
   if(tests.length)parts.push(tests.join('+'));
   if(x.note&&x.note.trim())parts.push('note');
