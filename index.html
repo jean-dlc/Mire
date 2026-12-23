@@ -269,6 +269,31 @@ function resetNutrition(scope){
   );
 }
 
+function deleteTest(kind){
+  const labels={
+    stroop:'Test de Stroop',
+    reaction:'Temps de réaction',
+    tapping:'Tapping 10 s'
+  };
+  const label=labels[kind]||kind;
+  askDoubleConfirm(
+    `Supprimer « ${label} » ?`,
+    'Double validation requise : le résultat enregistré pour ce jour sera effacé.',
+    ()=>{
+      if(kind==='stroop'){
+        delete e.stroop;
+      }else if(kind==='reaction'){
+        delete e.reaction;
+        delete e.reaction_ms;
+      }else if(kind==='tapping'){
+        delete e.tapping;
+        delete e.tapping_10s;
+      }
+      save();render();
+    }
+  );
+}
+
 let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null,testGen=0;
 const today=()=>new Date().toLocaleDateString('sv');
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
@@ -530,9 +555,9 @@ function render(){
     const rVal=e.reaction?.temps_median_ms??e.reaction_ms,rHeure=e.reaction?.heure;
     const tVal=e.tapping?.appuis??e.tapping_10s,tHeure=e.tapping?.heure;
     h='<section><small>Décompte de 3 s + plein écran.</small></section>'
-    +'<section><h2>Test de Stroop</h2>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button type="button" onclick="stroop()">Start</button></div></section>'
-    +'<section><h2>Temps de réaction</h2>'+(rVal!=null?`<p>${rVal} ms${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Touche dès que ça passe au vert.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
-    +'<section><h2>Tapping 10 s</h2>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button type="button" onclick="tapping()">Start</button></div></section>';
+    +'<section><div class="row"><h2>Test de Stroop</h2>'+(e.stroop?`<button type="button" class="sm danger" onclick="deleteTest(\'stroop\')">Supprimer</button>`:'')+'</div>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button type="button" onclick="stroop()">Start</button></div></section>'
+    +'<section><div class="row"><h2>Temps de réaction</h2>'+(rVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'reaction\')">Supprimer</button>`:'')+'</div>'+(rVal!=null?`<p>${rVal} ms${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Touche dès que ça passe au vert.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
+    +'<section><div class="row"><h2>Tapping 10 s</h2>'+(tVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'tapping\')">Supprimer</button>`:'')+'</div>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button type="button" onclick="tapping()">Start</button></div></section>';
   }
   $('main').innerHTML=h;
   $('perso').innerHTML=renderHiddenSection();
