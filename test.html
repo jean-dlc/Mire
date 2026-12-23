@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b7a66">
+<link rel="icon" href="./logo/MIRE_logo.png" type="image/png">
+<link rel="apple-touch-icon" href="./logo/MIRE_logo.png">
+<title>Mire — Journal quotidien (Test)</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff;--danger:#b84a4a}
+@media(prefers-color-scheme:dark){:root{--bg:#101a18;--s:#192522;--t:#e8f1ee;--m:#97aaa4;--l:#31433e;--a:#46c2a6;--on:#06231d;--danger:#e06c6c}}
+*{box-sizing:border-box}
+body{font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);max-width:560px;margin:auto;padding:14px 14px calc(64px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:0}h2,h3{font-size:16px;margin:0}h3{font-size:14px;color:var(--m);margin-top:12px}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+section{background:var(--s);border-radius:12px;padding:12px;margin-top:10px}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--s);border:1px solid var(--l);border-radius:10px;padding:9px 11px;min-height:42px}
+input[type=text],textarea{width:100%;margin-top:8px}
+button{cursor:pointer;touch-action:manipulation}
+button.sm{min-height:34px;padding:5px 10px;font-size:13px;border-radius:8px}
+button.on{background:var(--a);border-color:var(--a);color:var(--on)}
+button.danger{border-color:var(--danger);color:var(--danger)}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--a);color:var(--on);font-weight:600}
+.g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+@media(min-width:420px){.p{grid-template-columns:repeat(4,1fr)}}
+.p button{padding:10px 6px;font-size:13px;min-height:56px}.p b{display:block;font-size:18px}
+.g10{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+@media(min-width:480px){.g10{grid-template-columns:repeat(10,1fr)}}
+.g10 button{min-height:44px;padding:6px 2px}
+.niv{display:block;width:100%;text-align:left;margin-top:6px;min-height:48px}
+.def-box{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px dashed var(--l);font-size:13px;color:var(--m)}
+.rep-col{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--m);line-height:1.5}
+.rep-col li{margin:2px 0}
+nav{display:flex;gap:6px;margin-top:12px}nav button{flex:1;min-height:44px}
+small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-size:13px}.i ul{padding-left:18px}
+.mgr{margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--l);background:var(--bg)}
+.mgr-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--l)}
+.mgr-item:last-child{border-bottom:none}
+.hidden-list{margin-top:10px;padding-top:8px;border-top:1px dashed var(--l)}
+.overlay{position:fixed;inset:0;width:100vw;height:100dvh;z-index:50;background:var(--bg);color:var(--t);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.overlay-box{max-width:480px;width:100%;background:var(--s);border:1px solid var(--l);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.overlay-sub{color:var(--m);font-size:14px;margin:0;text-align:center}
+.countdown{font-size:72px;font-weight:800;line-height:1;text-align:center;padding:44px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--l)}
+.stroop-word{background:#111;font-size:clamp(32px,10vw,46px);font-weight:800;padding:34px 12px;border-radius:12px;text-align:center;letter-spacing:2px}
+.stroop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stroop-grid button{min-height:60px;font-size:16px;font-weight:600}
+.big-pad{width:100%;min-height:220px;height:min(44dvh,280px);font-size:24px;font-weight:700;border-radius:16px}
+.confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
+.confirm-card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;max-width:400px;width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
+    <h1>Mire</h1>
+    <span class="badge">TEST SANDBOX</span>
+  </div>
+  <input type="date" id="date">
+</header>
+<small id="status"></small>
+<nav id="nav"></nav>
+<main id="main"></main>
+<section>
+<h2>Données & Exports</h2>
+<div class="g">
+<select id="expMonth" aria-label="Mois à exporter"></select>
+<button onclick="exp('json')">Exporter ce mois (JSON)</button>
+<button onclick="exp('jsonl')">JSONL</button>
+<button onclick="exp('csv')">CSV</button>
+</div>
+<div class="g">
+<button onclick="exp('json',true)">Tout exporter (JSON)</button>
+<button onclick="file.click()">Importer & fusionner JSON</button>
+<input type="file" id="file" accept=".json" hidden>
+</div>
+<small>Fusion par date + <code>updated_at</code>. Stockage isolé : <code>mire_test_v5</code>.</small>
+<div id="perso"></div>
+<div id="hist"></div>
+</section>
+<div id="overlayRoot"></div>
+<div id="modalRoot"></div>
+
+<script>
+const KEY='mire_test_v5',$=id=>document.getElementById(id);
+const MEALS={petit_dej:'Petit-déjeuner',dejeuner:'Déjeuner',diner:'Dîner',encas:'En-cas'};
+const SIZES={saute:'Sauté',leger:'Léger',moyen:'Moyen',copieux:'Copieux'};
+const PORTIONS={proteines:['Protéines','paumes'],feculents:['Féculents','poignées'],legumes_fruits:['Légumes','poings'],gras:['Gras ajouté','pouces']};
+const CTX={domicile:'Maison',travail:'Travail',resto:'Resto / à emporter',invite:'Chez quelqu’un'};
+const BF={cereales:'Céréales / muesli',avoine:'Flocons d’avoine',viennoiserie:'Viennoiserie',beurre_confiture:'Beurre / confiture',jus:'Jus',lait:'Lait',cereales_choco:'Céréales chocolatées',biscuits:'Gâteaux / biscuits',pain:'Pain / tartines',pate_a_tartiner:'Pâte à tartiner',oeufs:'Œufs',laitage:'Fromage blanc / yaourt',fruit:'Fruit'};
+const TAGS={amis:'Amis',famille:'Famille',collegues:'Collègues hors travail',rencontre:'Nouvelle rencontre',bar:'Bar',resto_sortie:'Resto entre proches',soiree:'Soirée / fête',culture:'Sortie culturelle',nature:'Nature',ecrans:'Beaucoup d’écrans',jeux:'Jeux vidéo',lecture:'Lecture',projet_perso:'Projet perso',menage_courses:'Ménage / courses',demarches:'Démarches',voyage:'Voyage',seul:'Journée en solo',marche_urbaine:'Marche en ville',velo:'Vélo',debout_long:'Longtemps debout',trajet_long:'Long trajet',sieste:'Sieste',longue_concentration:'Longue concentration',stress_pro:'Stress pro',soiree_tard:'Soirée tardive'};
+const SOIR={soiree:'Soirée / fête',soiree_tard:'Soirée tardive',bar:'Bar',resto_sortie:'Resto entre proches',ecrans:'Beaucoup d’écrans',jeux:'Jeux vidéo',lecture:'Lecture',amis:'Amis',famille:'Famille'};
+const COUNT={cafes:['Cafés',1],thes:['Thés / infusions',1],alcool_verres:['Verres d’alcool',1],eau_litres:['Eau (L)',.5]};
+const DESSERT={fruit:'Fruit',laitage:'Yaourt / fromage blanc',biscuit:'Biscuits',patisserie:'Gâteau / pâtisserie',glace:'Glace',chocolat:'Chocolat'};
+const PLATS={'Pâtes':[1,3,0,1],'Riz + viande + légumes':[1,2,1,1],'Salade repas':[1,1,2,2],'Sandwich':[1,2,0,1],'Pizza':[1,3,0,3],'Burger / kebab + frites':[2,3,0,3]};
+const TYPE_JOUR={travail_pro:'Travail pro',travail_perso:'Travail perso',mix_pro_perso:'Mix pro + perso',repos_libre:'Repos / libre',deplacement:'Déplacement',formation:'Formation / étude'};
+const SIESTE={avant_16h:'Avant 16 h',apres_16h:'16 h ou après'};
+const DUREE={15:'15 min',30:'30 min',45:'45 min',60:'1 h',90:'1 h 30',120:'2 h ou +'};
+const MOTS='Calme,Détendu,Serein,Joyeux,Enthousiaste,Motivé,Confiant,Fier,Satisfait,Reconnaissant,Touché,Surpris,Neutre,Nostalgique,Ennuyé,Seul,Las,Triste,Déçu,Frustré,Irrité,En colère,Inquiet,Stressé,Tendu,Débordé,Dispersé,Vide'.split(',');
+
+const SCORES_10={energie:'Énergie',sommeil:'Sommeil ressenti',humeur:'Humeur',charge_mentale:'Charge mentale',fatigue:'Fatigue physique'};
+const COURBATURES_MAX=5;
+const DEF_COURBATURES={1:'Rien — aucune gêne musculaire',2:'Sensibles au toucher ou à l’étirement léger',3:'Gênantes dans les escaliers / reprises d’appui',4:'Gênent la marche normale',5:'Mouvements très limités'};
+const ANCH_10={
+  energie:{1:'À plat — du mal à faire le minimum',3:'Au ralenti — effort demandé pour avancer',5:'Correct — fait le nécessaire sans plus',7:'Dynamique — bonne tenue sur la journée',10:'Au top — réserve large, envie d’en faire plus'},
+  sommeil:{1:'Nuit blanche / quasi nulle',3:'Haché / court — nombreux réveils ou réveil dur',5:'Moyen — correct mais pas vraiment reposé',7:'Reposé — bonne fraîcheur au réveil',10:'Très frais — réveil spontané, sommeil très réparateur'},
+  humeur:{1:'Très basse — tout pèse',3:'Morose / irritable',5:'Neutre — ni bien ni mal',7:'Bonne — stable et positive',10:'Excellente — enthousiaste presque tout le temps'},
+  charge_mentale:{1:'Esprit libre — aucune pression',3:'Légère — facile à gérer et couper',5:'Moyenne — occupé mais maîtrisé',7:'Lourde — beaucoup à gérer, du mal à décrocher',10:'Saturé — débordé'},
+  fatigue:{1:'Frais — jambes et corps disponibles',3:'Légère lourdeur',5:'Fatigue nette — séance possible',7:'À alléger — fatigue marquée',10:'Épuisé — repos obligatoire'}
+};
+
+const STEPS=['Repas','Journée','Notes','Tests'];
+const info=(t,h)=>`<details data-t="${t}"><summary>ⓘ ${t}</summary><div class="i">${h}</div></details>`;
+const list=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const DOSE=info('Comment doser',list([
+  'Règle : compte ce qui est dans ton assiette, donc cuit.',
+  '<b>Les portions ne comptent que le plat.</b> Un yaourt ou fromage blanc en dessert se coche dans Dessert.',
+  '<b>Protéines, 1 paume</b> : 100–120 g viande/poisson cuit, 2 œufs, tofu.',
+  '<b>Féculents, 1 poignée</b> : ~120 g pâtes cuites, 100 g riz cuit, 1 pomme de terre.',
+  '<b>Légumes, 1 poing</b> : crudités, légumes cuits, soupe.',
+  '<b>Gras ajouté, 1 pouce</b> : 1 c.à.s. huile, beurre, sauce, fromage, noix.'
+]));
+
+const nowHM=()=>new Date().toTimeString().slice(0,5);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const cle=n=>'x_'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_');
+const net=n=>String(n).replace(/[<>"'`&\\]/g,'’').trim();
+
+const PK='mire_test_v5_perso';
+const CAT_KEYS=['petit_dej','desserts','boissons','plats','types_jour','siestes','durees_sieste','activites','soiree','emotions'];
+const VIDE={
+  petit_dej:[],desserts:[],boissons:[],plats:{},types_jour:[],siestes:[],durees_sieste:[],activites:[],soiree:[],emotions:[],
+  hidden:Object.fromEntries(CAT_KEYS.map(k=>[k,[]]))
+};
+let U=structuredClone(VIDE);
+try{
+  const rawU=JSON.parse(localStorage.getItem(PK))||{};
+  U={...structuredClone(VIDE),...rawU,hidden:{...structuredClone(VIDE.hidden),...(rawU.hidden||{})}};
+}catch{}
+function garde(){try{localStorage.setItem(PK,JSON.stringify(U))}catch{$('status').textContent='Ajout non enregistré'}}
+
+const BASE={
+  BF:{...BF},DESSERT:{...DESSERT},COUNT:{...COUNT},PLATS:{...PLATS},
+  TYPE_JOUR:{...TYPE_JOUR},SIESTE:{...SIESTE},DUREE:{...DUREE},TAGS:{...TAGS},SOIR:{...SOIR},MOTS:[...MOTS]
+};
+
+function applique(){
+  const resetMap=(obj,base)=>{for(const k of Object.keys(obj))if(!(k in base))delete obj[k];Object.assign(obj,base)};
+  resetMap(BF,BASE.BF);resetMap(DESSERT,BASE.DESSERT);resetMap(COUNT,BASE.COUNT);resetMap(PLATS,BASE.PLATS);
+  resetMap(TYPE_JOUR,BASE.TYPE_JOUR);resetMap(SIESTE,BASE.SIESTE);resetMap(DUREE,BASE.DUREE);resetMap(TAGS,BASE.TAGS);resetMap(SOIR,BASE.SOIR);
+  MOTS.length=0;MOTS.push(...BASE.MOTS);
+
+  for(const n of (U.petit_dej||[])){const s=net(n);if(s)BF[cle(s)]=s}
+  for(const n of (U.desserts||[])){const s=net(n);if(s)DESSERT[cle(s)]=s}
+  for(const n of (U.boissons||[])){const s=net(n);if(s)COUNT[cle(s)]=[s,1]}
+  for(const n in (U.plats||{}))PLATS[net(n)]=U.plats[n];
+  for(const n of (U.types_jour||[])){const s=net(n);if(s)TYPE_JOUR[cle(s)]=s}
+  for(const n of (U.siestes||[])){const s=net(n);if(s)SIESTE[cle(s)]=s}
+  for(const n of (U.durees_sieste||[])){const s=net(n);if(s)DUREE[cle(s)]=s}
+  for(const n of (U.activites||[])){const s=net(n);if(s)TAGS[cle(s)]=s}
+  for(const n of (U.soiree||[])){const s=net(n);if(s)SOIR[cle(s)]=s}
+  for(const n of (U.emotions||[])){const s=net(n);if(s&&!MOTS.includes(s))MOTS.push(s)}
+
+  const maps={petit_dej:BF,desserts:DESSERT,boissons:COUNT,plats:PLATS,types_jour:TYPE_JOUR,siestes:SIESTE,durees_sieste:DUREE,activites:TAGS,soiree:SOIR};
+  for(const [cat,obj] of Object.entries(maps)){
+    for(const k of (U.hidden[cat]||[]))delete obj[k];
+  }
+  for(const k of (U.hidden.emotions||[])){const i=MOTS.indexOf(k);if(i>=0)MOTS.splice(i,1)}
+}
+
+let openMgr=null;
+function toggleMgr(cat){openMgr=openMgr===cat?null:cat;render()}
+
+function ajoute(k,m){
+  const el=$('in_'+k+(m||''));if(!el)return;
+  const n=net(el.value);if(!n)return;
+  if(k==='plats'){
+    U.plats[n]=Object.keys(PORTIONS).map(p=>meal(m).portions[p]||0);
+    U.hidden.plats=(U.hidden.plats||[]).filter(x=>x!==n);
+  }else if(k==='emotions'){
+    if(!U.emotions.includes(n))U.emotions.push(n);
+    U.hidden.emotions=(U.hidden.emotions||[]).filter(x=>x!==n);
+  }else{
+    U[k]=U[k]||[];
+    if(!U[k].includes(n))U[k].push(n);
+    U.hidden[k]=(U.hidden[k]||[]).filter(x=>x!==cle(n));
+  }
+  el.value='';garde();applique();render();
+}
+
+let pendingConfirm=null,pendingConfirmTitle='',pendingConfirmBody='';
+function askDoubleConfirm(title,body,onConfirm){
+  pendingConfirmTitle=title;pendingConfirmBody=body;
+  pendingConfirm={onConfirm,step:1};
+  renderConfirmModal();
+}
+function renderConfirmModal(){
+  if(!pendingConfirm){$('modalRoot').innerHTML='';return}
+  const s=pendingConfirm.step;
+  $('modalRoot').innerHTML=`<div class="confirm-modal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2>${esc(pendingConfirmTitle)}</h2>
+      <p style="font-size:14px;color:var(--m)">${esc(pendingConfirmBody)}</p>
+      <div class="row" style="margin-top:14px">
+        <button onclick="pendingConfirm=null;renderConfirmModal()">Annuler</button>
+        <button class="danger" onclick="advanceConfirm()">${s===1?'Étape 1/2 : Confirmer':'Étape 2/2 : Supprimer'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function advanceConfirm(){
+  if(!pendingConfirm)return;
+  if(pendingConfirm.step===1){pendingConfirm.step=2;renderConfirmModal();return}
+  const fn=pendingConfirm.onConfirm;pendingConfirm=null;renderConfirmModal();fn();
+}
+
+function confirmRemoveItem(cat,key,label){
+  askDoubleConfirm(
+    `Retirer « ${label} » ?`,
+    'Double validation requise : l’élément sera masqué de la section (récupérable dans Données & Exports).',
+    ()=>{
+      const h=U.hidden[cat]||(U.hidden[cat]=[]);
+      if(!h.includes(key))h.push(key);
+      garde();applique();render();
+    }
+  );
+}
+function restoreItem(cat,key){
+  U.hidden[cat]=(U.hidden[cat]||[]).filter(x=>x!==key);
+  garde();applique();render();
+}
+
+function catEntries(cat){
+  if(cat==='petit_dej')return Object.entries(BF);
+  if(cat==='desserts')return Object.entries(DESSERT);
+  if(cat==='boissons')return Object.entries(COUNT).map(([k,[n]])=>[k,n]);
+  if(cat==='plats')return Object.keys(PLATS).map(n=>[n,n]);
+  if(cat==='types_jour')return Object.entries(TYPE_JOUR);
+  if(cat==='siestes')return Object.entries(SIESTE);
+  if(cat==='durees_sieste')return Object.entries(DUREE);
+  if(cat==='activites')return Object.entries(TAGS);
+  if(cat==='soiree')return Object.entries(SOIR);
+  return MOTS.map(n=>[n,n]);
+}
+
+function renderSectionManager(cat,placeholder,mealKey=''){
+  if(openMgr!==cat)return '';
+  const rows=catEntries(cat).map(([k,lbl])=>`<div class="mgr-item"><span>${esc(lbl)}</span><button type="button" class="sm danger" onclick="confirmRemoveItem('${cat}','${esc(k)}','${esc(lbl)}')">Retirer</button></div>`).join('');
+  return `<div class="mgr">
+    <div class="row"><small>Modifier la liste</small><button type="button" class="sm" onclick="toggleMgr(null)">Fermer</button></div>
+    ${champ(cat,placeholder,mealKey)}
+    <div style="margin-top:8px;max-height:220px;overflow:auto">${rows||'<small>Aucun élément actif</small>'}</div>
+  </div>`;
+}
+
+function resetNutrition(scope){
+  const label=scope==='all'?'toute la nutrition du jour':`le repas ${MEALS[scope]||scope}`;
+  askDoubleConfirm(
+    `Reset nutrition (${label})`,
+    'Double validation requise pour remettre à zéro les portions, aliments, desserts et cadres.',
+    ()=>{
+      if(scope==='all'){e.meals={};for(const k of Object.keys(COUNT))delete e.counters[k]}
+      else delete e.meals[scope];
+      save();render();
+    }
+  );
+}
+
+let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null;
+const today=()=>new Date().toLocaleDateString('sv');
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+function store(all){try{localStorage.setItem(KEY,JSON.stringify(all));$('status').textContent='Enregistré (sandbox test)'}catch{$('status').textContent='Échec de l’enregistrement'}refreshMonths();hist()}
+const blank=d=>({schema_version:'5.0',date:d,meals:{},tags:[],soir:[],counters:{},echelles:{},note:''});
+const meal=k=>e.meals[k]||(e.meals[k]={taille:null,cadre:null,portions:{},items:[],texte:''});
+function save(){e.updated_at=new Date().toISOString();const a=load();const cur=a[e.date];if(cur?.updated_at && cur.updated_at>e.updated_at){e.updated_at=new Date(Date.parse(cur.updated_at)+1000).toISOString()}a[e.date]=e;store(a)}
+function migrateEntry(raw,d){
+  const base=blank(d);
+  const merged={...base,...(raw||{})};
+  merged.soir=merged.soir||[];
+  const ec={...(raw?.echelles5||{}),...(raw?.echelles||{})};
+  if(ec.courbatures!=null && ec.courbatures>COURBATURES_MAX)ec.courbatures=Math.min(COURBATURES_MAX,Math.max(1,Math.round(ec.courbatures/2)));
+  merged.echelles=ec;
+  if(!merged.reaction && merged.reaction_ms!=null)merged.reaction={temps_median_ms:merged.reaction_ms,heure:null};
+  if(!merged.tapping && merged.tapping_10s!=null)merged.tapping={appuis:merged.tapping_10s,heure:null};
+  if(!merged.updated_at)merged.updated_at='1970-01-01T00:00:00.000Z';
+  return merged;
+}
+function openDay(d){$('date').value=d;e=migrateEntry(load()[d],d);closeOverlay();$('status').textContent='';render()}
+
+const chips=(o,sel,fn)=>'<div class="g">'+Object.entries(o).map(([k,v])=>`<button class="${sel(k)?'on':''}" onclick="${fn(k)}">${v}</button>`).join('')+'</div>';
+function setv(m,p,v){const x=meal(m);x[p]=x[p]===v?null:v;save();render()}
+function portion(m,p){const o=meal(m).portions;o[p]=((o[p]||0)+1)%4;save();render()}
+function plat(m,i){const n=Object.keys(PLATS)[i];const x=meal(m);Object.keys(PORTIONS).forEach((p,idx)=>x.portions[p]=PLATS[n][idx]);save();render()}
+function setf(f,v){e[f]=e[f]===v?null:v;save();render()}
+function sport(f,v){e.sport=e.sport||{};e.sport[f]=v;save();render()}
+function mot(i){const v=MOTS[i],a=e.mots=e.mots||[];if(!a.includes(v)&&a.length>=3){$('status').textContent='3 émotions maximum';return}flip(a,v)}
+function flip(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save();render()}
+function count(k,d){e.counters[k]=Math.max(0,(e.counters[k]||0)+d);save();render()}
+function score10(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
+function score5(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
+function yesterday(m){const d=new Date(e.date+'T12:00');d.setDate(d.getDate()-1);const x=load()[d.toLocaleDateString('sv')]?.meals[m];if(!x){$('status').textContent='Rien à copier la veille';return}e.meals[m]=structuredClone(x);save();render()}
+const champ=(k,txt,m)=>`<div class="g"><input id="in_${k}${m||''}" placeholder="${txt}" maxlength="30"><button onclick="ajoute('${k}','${m||''}')">Ajouter</button></div>`;
+
+const COL={ROUGE:'#ff5a5a',BLEU:'#5aa2ff',VERT:'#4ccc6c',JAUNE:'#ffd83d'},pick=a=>a[Math.random()*a.length|0];
+function clearTestTimers(){clearInterval(cdTimer);cdTimer=null;clearTimeout(waitTimer);waitTimer=null;clearTimeout(tapTimer);tapTimer=null}
+function closeOverlay(){clearTestTimers();T=R=P=overlayMode=cdNext=null;render()}
+
+function startCountdown(mode,onDone){
+  clearTestTimers();
+  overlayMode='countdown';
+  cdLeft=3;
+  cdNext={mode,label:mode==='stroop'?'Stroop':mode==='react'?'Réaction':'Tapping'};
+  renderOverlay();
+  cdTimer=setInterval(()=>{
+    cdLeft--;
+    if(cdLeft<=0){clearInterval(cdTimer);cdTimer=null;onDone()}
+    else renderOverlay();
+  },1000);
+}
+
+function stroop(){startCountdown('stroop',()=>{T={n:0,err:0,rt:[]};overlayMode='stroop';trial()})}
+function trial(){const k=Object.keys(COL);T.word=pick(k);T.ink=Math.random()<.25?T.word:pick(k.filter(c=>c!=T.word));renderOverlay();requestAnimationFrame(()=>T&&(T.t=performance.now()))}
+function answer(c){if(!T.t)return;const d=performance.now()-T.t;T.t=0;c==T.ink?T.rt.push(d):T.err++;if(++T.n<40)return trial();const r=T.rt.sort((a,b)=>a-b);e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};save();closeOverlay()}
+
+function react(){startCountdown('react',()=>{R={n:[],t:0,early:false};overlayMode='react';wait()})}
+function wait(){clearTimeout(waitTimer);const c=R;c.t=0;renderOverlay();waitTimer=setTimeout(()=>{if(R!==c)return;c.t=performance.now();renderOverlay()},1500+Math.random()*2500)}
+function touch(){if(!R.t){clearTimeout(waitTimer);R.early=true;renderOverlay();waitTimer=setTimeout(()=>{if(R){R.early=false;wait()}},750);return}R.early=false;R.n.push(performance.now()-R.t);if(R.n.length<5)return wait();R.n.sort((a,b)=>a-b);e.reaction={temps_median_ms:Math.round(R.n[2]),heure:nowHM()};e.reaction_ms=e.reaction.temps_median_ms;save();closeOverlay()}
+
+function tapping(){startCountdown('tapping',()=>{P={n:0,run:false,done:false};overlayMode='tapping';renderOverlay()})}
+function tap(){if(!P||P.done)return;if(!P.run){P.run=true;const c=P;tapTimer=setTimeout(()=>{if(P!==c)return;c.done=true;e.tapping={appuis:c.n,heure:nowHM()};e.tapping_10s=c.n;save();renderOverlay()},10000)}P.n++;renderOverlay()}
+
+function renderOverlay(){
+  const root=$('overlayRoot');
+  if(!overlayMode){root.innerHTML='';return}
+  if(overlayMode==='countdown'){
+    root.innerHTML=`<div class="overlay"><div class="overlay-box">
+      <div class="row"><strong>${esc(cdNext?.label||'')}</strong><button class="sm" onclick="closeOverlay()">Annuler</button></div>
+      <div class="countdown">${cdLeft}</div>
+      <p class="overlay-sub">Départ dans ${cdLeft} s…</p>
+    </div></div>`;
+  }else if(overlayMode==='stroop'){
+    root.innerHTML=`<div class="overlay"><div class="overlay-box">
+      <div class="row"><strong>Stroop</strong><button class="sm" onclick="closeOverlay()">Quitter</button></div>
+      <p class="overlay-sub">Essai ${T.n+1} / 40 — couleur de l’encre</p>
+      <div class="stroop-word" style="color:${COL[T.ink]}">${T.word}</div>
+      <div class="stroop-grid">${Object.keys(COL).map(c=>`<button onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
+    </div></div>`;
+  }else if(overlayMode==='react'){
+    const ready=!!R.t;
+    const msg=R.early?'Trop tôt…':(ready?'TOUCHE !':'Attends le vert…');
+    root.innerHTML=`<div class="overlay"><div class="overlay-box">
+      <div class="row"><strong>Réaction</strong><button class="sm" onclick="closeOverlay()">Quitter</button></div>
+      <p class="overlay-sub">Essai ${R.n.length+1} / 5</p>
+      <button class="big-pad" style="background:${ready?'#1f9d55':'var(--s)'};color:${ready?'#fff':'var(--t)'}" onpointerdown="touch()">${msg}</button>
+    </div></div>`;
+  }else if(overlayMode==='tapping'){
+    root.innerHTML=`<div class="overlay"><div class="overlay-box">
+      <div class="row"><strong>Tapping 10 s</strong><button class="sm" onclick="closeOverlay()">${P.done?'Terminer':'Annuler'}</button></div>
+      <p class="overlay-sub">${P.done?`${P.n} appuis`:(P.run?'En cours…':'1er appui lance le chrono')}</p>
+      <button class="big-pad" style="font-size:64px" onpointerdown="tap()">${P.n}</button>
+    </div></div>`;
+  }
+}
+
+const label10=(k,v)=>{
+  if(!v)return '';
+  const a=ANCH_10[k];
+  if(a?.[v])return `${v}/10 — ${a[v]}`;
+  const keys=Object.keys(a||{}).map(Number).sort((x,y)=>x-y);
+  const near=keys.reduce((p,c)=>Math.abs(c-v)<Math.abs(p-v)?c:p,keys[0]??v);
+  return `${v}/10 (repère ${near} : ${a?.[near]?.split(' — ')[0]||''})`;
+};
+const notes=()=>{
+  const blocks=Object.entries(SCORES_10).map(([k,lbl])=>{
+    const cur=e.echelles?.[k];
+    const btns=Array.from({length:10},(_,i)=>i+1).map(n=>`<button class="${cur===n?'on':''}" onclick="score10('${k}',${n})">${n}</button>`).join('');
+    const reps=Object.entries(ANCH_10[k]).map(([n,t])=>`<li><b>${n}</b> — ${t}</li>`).join('');
+    return `<section><h2>${lbl} <small>(1–10)</small></h2><div class="g10">${btns}</div><div class="def-box">${cur?esc(label10(k,cur)):'Ressenti sur 1–10'}</div><details data-t="rep_${k}"><summary>ⓘ Repères</summary><ul class="rep-col">${reps}</ul></details></section>`;
+  }).join('');
+  const cCur=e.echelles?.courbatures;
+  const cBtns=Object.entries(DEF_COURBATURES).map(([n,txt])=>`<button class="niv ${cCur==n?'on':''}" onclick="score5('courbatures',${n})"><b>${n}/5</b> — ${txt}</button>`).join('');
+  return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`;
+};
+
+function renderHiddenSection(){
+  const labels={petit_dej:'Petit-déjeuner',desserts:'Desserts',boissons:'Boissons',plats:'Plats types',types_jour:'Types de journée',siestes:'Sieste',durees_sieste:'Durée sieste',activites:'Activités',soiree:'Soirée',emotions:'Émotions'};
+  const rows=CAT_KEYS.flatMap(k=>(U.hidden[k]||[]).map(item=>`<div class="mgr-item"><span><small>${labels[k]} :</small> ${esc(item)}</span><button class="sm" onclick="restoreItem('${k}','${esc(item)}')">Restaurer</button></div>`));
+  if(!rows.length)return '';
+  return `<div class="hidden-list"><small>Éléments masqués (récupérables)</small>${rows.join('')}</div>`;
+}
+
+function render(){
+  const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
+  $('nav').innerHTML=STEPS.map((s,i)=>`<button class="${i==step?'on':''}" onclick="step=${i};render()">${s}</button>`).join('');
+  let h='';
+  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button onclick="count('${k}',${s})">+</button></span></div>`).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
+  if(step==0)h=counters+Object.entries(MEALS).map(([m,label])=>{
+    const x=e.meals[m]||{portions:{},items:[]};
+    const mgrBtn=m==='petit_dej'?`<button class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`:(m==='dejeuner'||m==='diner'?`<button class="sm" onclick="toggleMgr('plats')">Modifier</button>`:'');
+    const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
+    return `<section><div class="row"><h2>${label}</h2><div class="row">${mgrBtn}<button class="sm" onclick="yesterday('${m}')">Comme hier</button><button class="sm danger" onclick="resetNutrition('${m}')">Reset</button></div></div>`
+    +chips(SIZES,k=>x.taille==k,k=>`setv('${m}','taille','${k}')`)
+    +(m=='petit_dej'
+      ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
+      : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>')
+    +(m=='dejeuner'||m=='diner'?dessertMgr+chips(DESSERT,k=>x.dessert?.includes(k),k=>`flip(meal('${m}').dessert||(meal('${m}').dessert=[]),'${k}')`)+renderSectionManager('desserts','Ajouter un dessert',m):'')
+    +(m=='dejeuner'||m=='diner'?chips(CTX,k=>x.cadre==k,k=>`setv('${m}','cadre','${k}')`):'')
+    +`<input type="text" placeholder="Le plat en quelques mots" value="${esc(x.texte)}" onchange="meal('${m}').texte=this.value;save()"></section>`;
+  }).join('');
+  if(step==1){
+    const sp=e.sport||{};
+    h='<section>'
+      +'<div class="row"><h2>Type de journée</h2><button class="sm" onclick="toggleMgr(\'types_jour\')">Modifier</button></div>'
+      +chips(TYPE_JOUR,k=>e.type_jour==k,k=>`setf('type_jour','${k}')`)
+      +renderSectionManager('types_jour','Ajouter un type de journée')
+      +'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
+      +chips(SIESTE,k=>e.sieste==k,k=>`setf('sieste','${k}')`)
+      +renderSectionManager('siestes','Ajouter un moment de sieste')
+      +(e.sieste?'<small>Durée de la sieste</small>'+chips(DUREE,k=>e.duree_sieste==k,k=>`setf('duree_sieste','${k}')`):'')
+      +renderSectionManager('durees_sieste','Ajouter une durée (ex. 40 min)')
+      +'</section>'
+    +'<section><h2>Activité non enregistrée</h2>'+`<input type="text" placeholder="ex. volley entre amis" value="${esc(sp.nom)}" onchange="sport('nom',this.value)">`+chips(DUREE,k=>sp.duree_min==k,k=>`sport('duree_min','${k}')`)+'<small>Effort : 1 très facile, 5 dur, 10 maximal</small>'+chips(Object.fromEntries([1,2,3,4,5,6,7,8,9,10].map(i=>[i,i])),k=>sp.effort==k,k=>`sport('effort',${k})`)+'</section>'
+    +'<section><div class="row"><h2>Ce que tu as fait (journée)</h2><button class="sm" onclick="toggleMgr(\'activites\')">Modifier</button></div>'+chips(TAGS,k=>e.tags.includes(k),k=>`flip(e.tags,'${k}')`)+renderSectionManager('activites','Ajouter une activité')+'</section>'
+    +'<section><div class="row"><h2>Soirée</h2><button class="sm" onclick="toggleMgr(\'soiree\')">Modifier</button></div>'+chips(SOIR,k=>e.soir?.includes(k),k=>`flip(e.soir||(e.soir=[]),'${k}')`)+renderSectionManager('soiree','Ajouter un élément de soirée')+'</section>'
+    +'<section><div class="row"><h2>Émotions, 3 max</h2><button class="sm" onclick="toggleMgr(\'emotions\')">Modifier</button></div>'+chips({...MOTS},i=>e.mots?.includes(MOTS[i]),i=>`mot(${i})`)+renderSectionManager('emotions','Ajouter une émotion')+'</section>';
+  }
+  if(step==2)h='<section><small>Une fois par jour, le soir. Le sommeil est celui de la nuit qui précède la date ; le reste porte sur la journée entière.</small></section>'+notes()+'<section><textarea rows="3" placeholder="Ce qui a compté aujourd’hui" onchange="e.note=this.value;save()">'+esc(e.note)+'</textarea></section>';
+  if(step==3){
+    const rVal=e.reaction?.temps_median_ms??e.reaction_ms,rHeure=e.reaction?.heure;
+    const tVal=e.tapping?.appuis??e.tapping_10s,tHeure=e.tapping?.heure;
+    h='<section><small>Décompte de 3 s + plein écran.</small></section>'
+    +'<section><h2>Test de Stroop</h2>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button onclick="stroop()">Start</button></div></section>'
+    +'<section><h2>Temps de réaction</h2>'+(rVal!=null?`<p>${rVal} ms${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Touche dès que ça passe au vert.</small>')+'<div class="g"><button onclick="react()">Start</button></div></section>'
+    +'<section><h2>Tapping 10 s</h2>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button onclick="tapping()">Start</button></div></section>';
+  }
+  $('main').innerHTML=h;
+  $('perso').innerHTML=renderHiddenSection();
+  for(const t of ouverts){const el=document.querySelector(`details[data-t="${t}"]`);if(el)el.open=true}
+}
+
+function refreshMonths(){
+  const all=load(),months=[...new Set(Object.keys(all).map(d=>d.slice(0,7)))].sort().reverse();
+  const cur=e?.date?.slice(0,7)||today().slice(0,7);
+  if(!months.includes(cur))months.unshift(cur);
+  $('expMonth').innerHTML=months.map(m=>`<option value="${m}">${m}</option>`).join('');
+}
+function hist(){
+  const all=load(),keys=Object.keys(all).sort().reverse().slice(0,14);
+  $('hist').innerHTML='<h3>Derniers jours enregistrés</h3>'+(keys.length?keys.map(d=>`<div class="mgr-item"><button type="button" class="sm" onclick="openDay('${d}')">${d}</button><small>${esc((all[d].updated_at||'').slice(0,16))}</small></div>`).join(''):'<small>Aucune entrée</small>');
+}
+function download(name,content,type){
+  const b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function exp(fmt,allFlag=false){
+  const all=load(),m=$('expMonth').value;
+  const rows=Object.entries(all).filter(([d])=>allFlag||d.startsWith(m)).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);
+  const tag=allFlag?'complet':m;
+  if(fmt==='json')return download(`mire_test_${tag}.json`,JSON.stringify(rows,null,2),'application/json');
+  if(fmt==='jsonl')return download(`mire_test_${tag}.jsonl`,rows.map(r=>JSON.stringify(r)).join('\n'),'application/jsonl');
+  const cols=['date','updated_at','type_jour','sieste','duree_sieste','note'];
+  const csv=[cols.join(','),...rows.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');
+  download(`mire_test_${tag}.csv`,csv,'text/csv;charset=utf-8');
+}
+function mergeEntry(cur,inc){
+  const a=migrateEntry(cur,inc.date),b=migrateEntry(inc,inc.date);
+  const pickNew=b.updated_at>=a.updated_at;
+  const out=pickNew?{...a,...b}:{...b,...a};
+  out.meals={...(pickNew?a.meals:b.meals),...(pickNew?b.meals:a.meals)};
+  out.tags=[...new Set([...(a.tags||[]),...(b.tags||[])])];
+  out.soir=[...new Set([...(a.soir||[]),...(b.soir||[])])];
+  out.counters={...(pickNew?a.counters:b.counters),...(pickNew?b.counters:a.counters)};
+  out.echelles={...(pickNew?a.echelles:b.echelles),...(pickNew?b.echelles:a.echelles)};
+  out.note=pickNew?(b.note||a.note||''):(a.note||b.note||'');
+  return out;
+}
+$('file').addEventListener('change',async ev=>{
+  const f=ev.target.files?.[0];ev.target.value='';if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    const list=Array.isArray(data)?data:Object.values(data||{});
+    const all=load();let n=0;
+    for(const item of list){if(!item?.date)continue;all[item.date]=mergeEntry(all[item.date],item);n++}
+    store(all);openDay(e.date);$('status').textContent=`Importé & fusionné : ${n} jour(s)`;
+  }catch{$('status').textContent='JSON invalide'}
+});
+$('date').addEventListener('change',ev=>openDay(ev.target.value||today()));
+
+applique();
+openDay(today());
+refreshMonths();
+hist();
+</script>
+</body>
+</html>
