@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b7a66">
 <link rel="icon" href="./logo/MIRE_logo.png" type="image/png">
 <link rel="apple-touch-icon" href="./logo/MIRE_logo.png">
-<title>Mire — Journal quotidien (Test)</title>
+<title>Mire — Journal quotidien</title>
 <style>
 :root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff;--danger:#b84a4a}
 @media(prefers-color-scheme:dark){:root{--bg:#101a18;--s:#192522;--t:#e8f1ee;--m:#97aaa4;--l:#31433e;--a:#46c2a6;--on:#06231d;--danger:#e06c6c}}
@@ -57,7 +57,7 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
   <div class="row">
     <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
     <h1>Mire</h1>
-    <span class="badge"> MAIN </span>
+    <span class="badge">MAIN</span>
   </div>
   <input type="date" id="date">
 </header>
@@ -77,7 +77,7 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 <button onclick="file.click()">Importer & fusionner JSON</button>
 <input type="file" id="file" accept=".json" hidden>
 </div>
-<small>Fusion par date + <code>updated_at</code>. Stockage isolé : <code>mire_test_v5</code>.</small>
+<small>Fusion par date + <code>updated_at</code>. Stockage : <code>mire_v5</code>.</small>
 <div id="perso"></div>
 <div id="hist"></div>
 </section>
@@ -85,7 +85,7 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 <div id="modalRoot"></div>
 
 <script>
-const KEY='mire_test_v5',$=id=>document.getElementById(id);
+const KEY='mire_v5',$=id=>document.getElementById(id);
 const MEALS={petit_dej:'Petit-déjeuner',dejeuner:'Déjeuner',diner:'Dîner',encas:'En-cas'};
 const SIZES={saute:'Sauté',leger:'Léger',moyen:'Moyen',copieux:'Copieux'};
 const PORTIONS={proteines:['Protéines','paumes'],feculents:['Féculents','poignées'],legumes_fruits:['Légumes','poings'],gras:['Gras ajouté','pouces']};
@@ -129,7 +129,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const cle=n=>'x_'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_');
 const net=n=>String(n).replace(/[<>"'`&\\]/g,'’').trim();
 
-const PK='mire_test_v5_perso';
+const PK='mire_v5_perso';
 const CAT_KEYS=['petit_dej','desserts','boissons','plats','types_jour','siestes','durees_sieste','activites','soiree','emotions'];
 const VIDE={
   petit_dej:[],desserts:[],boissons:[],plats:{},types_jour:[],siestes:[],durees_sieste:[],activites:[],soiree:[],emotions:[],
@@ -272,7 +272,7 @@ function resetNutrition(scope){
 let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null;
 const today=()=>new Date().toLocaleDateString('sv');
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
-function store(all){try{localStorage.setItem(KEY,JSON.stringify(all));$('status').textContent='Enregistré (sandbox test)'}catch{$('status').textContent='Échec de l’enregistrement'}refreshMonths();hist()}
+function store(all){try{localStorage.setItem(KEY,JSON.stringify(all));$('status').textContent='Enregistré'}catch{$('status').textContent='Échec de l’enregistrement'}refreshMonths();hist()}
 const blank=d=>({schema_version:'5.0',date:d,meals:{},tags:[],soir:[],counters:{},echelles:{},note:''});
 const meal=k=>e.meals[k]||(e.meals[k]={taille:null,cadre:null,portions:{},items:[],texte:''});
 function save(){e.updated_at=new Date().toISOString();const a=load();const cur=a[e.date];if(cur?.updated_at && cur.updated_at>e.updated_at){e.updated_at=new Date(Date.parse(cur.updated_at)+1000).toISOString()}a[e.date]=e;store(a)}
@@ -323,11 +323,11 @@ function startCountdown(mode,onDone){
 
 function stroop(){startCountdown('stroop',()=>{T={n:0,err:0,rt:[]};overlayMode='stroop';trial()})}
 function trial(){const k=Object.keys(COL);T.word=pick(k);T.ink=Math.random()<.25?T.word:pick(k.filter(c=>c!=T.word));renderOverlay();requestAnimationFrame(()=>T&&(T.t=performance.now()))}
-function answer(c){if(!T.t)return;const d=performance.now()-T.t;T.t=0;c==T.ink?T.rt.push(d):T.err++;if(++T.n<40)return trial();const r=T.rt.sort((a,b)=>a-b);e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};save();closeOverlay()}
+function answer(c){if(!T||!T.t)return;const d=performance.now()-T.t;T.t=0;c==T.ink?T.rt.push(d):T.err++;if(++T.n<40)return trial();const r=T.rt.sort((a,b)=>a-b);e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};save();closeOverlay()}
 
 function react(){startCountdown('react',()=>{R={n:[],t:0,early:false};overlayMode='react';wait()})}
-function wait(){clearTimeout(waitTimer);const c=R;c.t=0;renderOverlay();waitTimer=setTimeout(()=>{if(R!==c)return;c.t=performance.now();renderOverlay()},1500+Math.random()*2500)}
-function touch(){if(!R.t){clearTimeout(waitTimer);R.early=true;renderOverlay();waitTimer=setTimeout(()=>{if(R){R.early=false;wait()}},750);return}R.early=false;R.n.push(performance.now()-R.t);if(R.n.length<5)return wait();R.n.sort((a,b)=>a-b);e.reaction={temps_median_ms:Math.round(R.n[2]),heure:nowHM()};e.reaction_ms=e.reaction.temps_median_ms;save();closeOverlay()}
+function wait(){clearTimeout(waitTimer);const c=R;if(!c)return;c.t=0;renderOverlay();waitTimer=setTimeout(()=>{if(R!==c)return;c.t=performance.now();renderOverlay()},1500+Math.random()*2500)}
+function touch(){if(!R)return;if(!R.t){clearTimeout(waitTimer);R.early=true;renderOverlay();waitTimer=setTimeout(()=>{if(R){R.early=false;wait()}},750);return}R.early=false;R.n.push(performance.now()-R.t);if(R.n.length<5)return wait();R.n.sort((a,b)=>a-b);e.reaction={temps_median_ms:Math.round(R.n[2]),heure:nowHM()};e.reaction_ms=e.reaction.temps_median_ms;save();closeOverlay()}
 
 function tapping(){startCountdown('tapping',()=>{P={n:0,run:false,done:false};overlayMode='tapping';renderOverlay()})}
 function tap(){if(!P||P.done)return;if(!P.run){P.run=true;const c=P;tapTimer=setTimeout(()=>{if(P!==c)return;c.done=true;e.tapping={appuis:c.n,heure:nowHM()};e.tapping_10s=c.n;save();renderOverlay()},10000)}P.n++;renderOverlay()}
@@ -341,14 +341,14 @@ function renderOverlay(){
       <div class="countdown">${cdLeft}</div>
       <p class="overlay-sub">Départ dans ${cdLeft} s…</p>
     </div></div>`;
-  }else if(overlayMode==='stroop'){
+  }else if(overlayMode==='stroop'&&T){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
       <div class="row"><strong>Stroop</strong><button class="sm" onclick="closeOverlay()">Quitter</button></div>
       <p class="overlay-sub">Essai ${T.n+1} / 40 — couleur de l’encre</p>
       <div class="stroop-word" style="color:${COL[T.ink]}">${T.word}</div>
       <div class="stroop-grid">${Object.keys(COL).map(c=>`<button onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
     </div></div>`;
-  }else if(overlayMode==='react'){
+  }else if(overlayMode==='react'&&R){
     const ready=!!R.t;
     const msg=R.early?'Trop tôt…':(ready?'TOUCHE !':'Attends le vert…');
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
@@ -356,7 +356,7 @@ function renderOverlay(){
       <p class="overlay-sub">Essai ${R.n.length+1} / 5</p>
       <button class="big-pad" style="background:${ready?'#1f9d55':'var(--s)'};color:${ready?'#fff':'var(--t)'}" onpointerdown="touch()">${msg}</button>
     </div></div>`;
-  }else if(overlayMode==='tapping'){
+  }else if(overlayMode==='tapping'&&P){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
       <div class="row"><strong>Tapping 10 s</strong><button class="sm" onclick="closeOverlay()">${P.done?'Terminer':'Annuler'}</button></div>
       <p class="overlay-sub">${P.done?`${P.n} appuis`:(P.run?'En cours…':'1er appui lance le chrono')}</p>
@@ -459,11 +459,11 @@ function exp(fmt,allFlag=false){
   const all=load(),m=$('expMonth').value;
   const rows=Object.entries(all).filter(([d])=>allFlag||d.startsWith(m)).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);
   const tag=allFlag?'complet':m;
-  if(fmt==='json')return download(`mire_test_${tag}.json`,JSON.stringify(rows,null,2),'application/json');
-  if(fmt==='jsonl')return download(`mire_test_${tag}.jsonl`,rows.map(r=>JSON.stringify(r)).join('\n'),'application/jsonl');
+  if(fmt==='json')return download(`mire_${tag}.json`,JSON.stringify(rows,null,2),'application/json');
+  if(fmt==='jsonl')return download(`mire_${tag}.jsonl`,rows.map(r=>JSON.stringify(r)).join('\n'),'application/jsonl');
   const cols=['date','updated_at','type_jour','sieste','duree_sieste','note'];
   const csv=[cols.join(','),...rows.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');
-  download(`mire_test_${tag}.csv`,csv,'text/csv;charset=utf-8');
+  download(`mire_${tag}.csv`,csv,'text/csv;charset=utf-8');
 }
 function mergeEntry(cur,inc){
   const a=migrateEntry(cur,inc.date),b=migrateEntry(inc,inc.date);
@@ -481,9 +481,9 @@ $('file').addEventListener('change',async ev=>{
   const f=ev.target.files?.[0];ev.target.value='';if(!f)return;
   try{
     const data=JSON.parse(await f.text());
-    const list=Array.isArray(data)?data:Object.values(data||{});
+    const rows=Array.isArray(data)?data:Object.values(data||{});
     const all=load();let n=0;
-    for(const item of list){if(!item?.date)continue;all[item.date]=mergeEntry(all[item.date],item);n++}
+    for(const item of rows){if(!item?.date)continue;all[item.date]=mergeEntry(all[item.date],item);n++}
     store(all);openDay(e.date);$('status').textContent=`Importé & fusionné : ${n} jour(s)`;
   }catch{$('status').textContent='JSON invalide'}
 });
