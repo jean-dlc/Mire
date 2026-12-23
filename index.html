@@ -68,16 +68,16 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 <h2>Données & Exports</h2>
 <div class="g">
 <select id="expMonth" aria-label="Mois à exporter"></select>
-<button onclick="exp('json')">Exporter ce mois (JSON)</button>
-<button onclick="exp('jsonl')">JSONL</button>
-<button onclick="exp('csv')">CSV</button>
+<button type="button" onclick="exp('json')">Exporter ce mois (JSON)</button>
+<button type="button" onclick="exp('jsonl')">JSONL</button>
+<button type="button" onclick="exp('csv')">CSV</button>
 </div>
 <div class="g">
-<button onclick="exp('json',true)">Tout exporter (JSON)</button>
-<button onclick="file.click()">Importer & fusionner JSON</button>
-<input type="file" id="file" accept=".json" hidden>
+<button type="button" onclick="exp('json',true)">Tout exporter (JSON)</button>
+<button type="button" onclick="file.click()">Importer JSON</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
 </div>
-<small>Fusion par date + <code>updated_at</code>. Stockage : <code>mire_v5</code>.</small>
+<small>Import direct dans la base locale + affichage immédiat. Stockage : <code>mire_v5</code>.</small>
 <div id="perso"></div>
 <div id="hist"></div>
 </section>
@@ -564,6 +564,19 @@ function render(){
   for(const t of ouverts){const el=document.querySelector(`details[data-t="${t}"]`);if(el)el.open=true}
 }
 
+function resumeJour(x){
+  if(!x)return '';
+  const parts=[];
+  const mealsCount=Object.values(x.meals||{}).filter(m=>m&&(m.taille||m.texte||(m.items&&m.items.length)||Object.values(m.portions||{}).some(v=>v>0))).length;
+  if(mealsCount)parts.push(`${mealsCount} repas`);
+  const scCount=Object.keys(x.echelles||{}).length;
+  if(scCount)parts.push(`${scCount} notes`);
+  const tests=[x.stroop&&'Stroop',(x.reaction||x.reaction_ms!=null)&&'Réac',(x.tapping||x.tapping_10s!=null)&&'Tap'].filter(Boolean);
+  if(tests.length)parts.push(tests.join('+'));
+  if(x.note&&x.note.trim())parts.push('note');
+  return parts.join(' · ')||'vide';
+}
+
 function refreshMonths(){
   const all=load(),months=[...new Set(Object.keys(all).map(d=>d.slice(0,7)))].sort().reverse();
   const cur=e?.date?.slice(0,7)||today().slice(0,7);
@@ -572,7 +585,7 @@ function refreshMonths(){
 }
 function hist(){
   const all=load(),keys=Object.keys(all).sort().reverse().slice(0,14);
-  $('hist').innerHTML='<h3>Derniers jours enregistrés</h3>'+(keys.length?keys.map(d=>`<div class="mgr-item"><button type="button" class="sm" onclick="openDay('${d}')">${d}</button><small>${esc((all[d].updated_at||'').slice(0,16))}</small></div>`).join(''):'<small>Aucune entrée</small>');
+  $('hist').innerHTML='<h3>Derniers jours enregistrés</h3>'+(keys.length?keys.map(d=>`<div class="mgr-item"><button type="button" class="sm" onclick="openDay('${d}')">${d}</button><small>${esc(resumeJour(all[d]))}</small></div>`).join(''):'<small>Aucune entrée</small>');
 }
 function download(name,content,type){
   const b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement('a');
@@ -588,27 +601,54 @@ function exp(fmt,allFlag=false){
   const csv=[cols.join(','),...rows.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');
   download(`mire_${tag}.csv`,csv,'text/csv;charset=utf-8');
 }
-function mergeEntry(cur,inc){
-  const a=migrateEntry(cur,inc.date),b=migrateEntry(inc,inc.date);
-  const pickNew=b.updated_at>=a.updated_at;
-  const out=pickNew?{...a,...b}:{...b,...a};
-  out.meals={...(pickNew?a.meals:b.meals),...(pickNew?b.meals:a.meals)};
-  out.tags=[...new Set([...(a.tags||[]),...(b.tags||[])])];
-  out.soir=[...new Set([...(a.soir||[]),...(b.soir||[])])];
-  out.counters={...(pickNew?a.counters:b.counters),...(pickNew?b.counters:a.counters)};
-  out.echelles={...(pickNew?a.echelles:b.echelles),...(pickNew?b.echelles:a.echelles)};
-  out.note=pickNew?(b.note||a.note||''):(a.note||b.note||'');
-  return out;
+
+function extractEntriesFromJSON(raw){
+  if(Array.isArray(raw))return raw;
+  if(Array.isArray(raw?.entries))return raw.entries;
+  if(Array.isArray(raw?.days))return raw.days;
+  if(raw && typeof raw==='object'){
+    return Object.entries(raw)
+      .map(([k,v])=>(v&&typeof v==='object'?{date:v.date||k,...v}:null))
+      .filter(Boolean);
+  }
+  return [];
 }
-$('file').addEventListener('change',async ev=>{
-  const f=ev.target.files?.[0];ev.target.value='';if(!f)return;
+
+async function importJSONFile(file){
+  if(!file)return;
   try{
-    const data=JSON.parse(await f.text());
-    const rows=Array.isArray(data)?data:Object.values(data||{});
-    const all=load();let n=0;
-    for(const item of rows){if(!item?.date)continue;all[item.date]=mergeEntry(all[item.date],item);n++}
-    store(all);openDay(e.date);$('status').textContent=`Importé & fusionné : ${n} jour(s)`;
-  }catch{$('status').textContent='JSON invalide'}
+    const text=await file.text();
+    const raw=JSON.parse(text);
+    const rows=extractEntriesFromJSON(raw);
+    const all=load();
+    const importedDates=[];
+    for(const item of rows){
+      const d=typeof item?.date==='string'?item.date.slice(0,10):'';
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+      all[d]=migrateEntry({...item,date:d},d);
+      importedDates.push(d);
+    }
+    if(!importedDates.length){
+      $('status').textContent='Import impossible : aucune date valide (AAAA-MM-JJ) trouvée.';
+      return;
+    }
+    store(all);
+    const sorted=[...new Set(importedDates)].sort();
+    const target=sorted.at(-1);
+    step=0;
+    openDay(target);
+    refreshMonths();
+    hist();
+    $('status').textContent=`Importé : ${sorted.length} jour(s) (${sorted.join(', ')})`;
+  }catch(err){
+    $('status').textContent=`Erreur JSON : ${err?.message||'fichier invalide'}`;
+  }
+}
+
+$('file').addEventListener('change',async ev=>{
+  const f=ev.target.files?.[0];
+  ev.target.value='';
+  await importJSONFile(f);
 });
 $('date').addEventListener('change',ev=>openDay(ev.target.value||today()));
 
