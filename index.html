@@ -5,40 +5,139 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0b7a66">
-<link rel="icon" href="./logo/MIRE_logo.png" type="image/png">
-<link rel="apple-touch-icon" href="./logo/MIRE_logo.png">
+<link rel="icon" href="./logo/MIRE_logo_background_eraser.png" type="image/png">
+<link rel="apple-touch-icon" href="./logo/MIRE_logo_background_eraser.png">
 <title>Mire — Accueil</title>
 <style>
-:root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#101a18;--s:#192522;--t:#e8f1ee;--m:#97aaa4;--l:#31433e;--a:#46c2a6;--on:#06231d}}
+:root{
+  color-scheme:light dark;
+  --bg:#f3f6f5;
+  --s:#fff;
+  --t:#14231f;
+  --m:#5b6c67;
+  --l:#cfdad6;
+  --a:#0b7a66;
+  --on:#fff;
+  --tint:rgba(11,122,102,.08);
+  --shadow:0 8px 22px -12px rgba(20,35,31,.18);
+  --shadow-h:0 14px 28px -12px rgba(11,122,102,.28);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#101a18;
+    --s:#192522;
+    --t:#e8f1ee;
+    --m:#97aaa4;
+    --l:#31433e;
+    --a:#46c2a6;
+    --on:#06231d;
+    --tint:rgba(70,194,166,.1);
+    --shadow:0 12px 26px -14px rgba(0,0,0,.55);
+    --shadow-h:0 18px 34px -12px rgba(0,0,0,.72);
+  }
+}
 *{box-sizing:border-box}
-body{font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);max-width:560px;margin:auto;padding:14px 14px calc(64px + env(safe-area-inset-bottom))}
-header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 4px}
-small{color:var(--m)}
-.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--a);color:var(--on);font-weight:600}
-.cards{display:grid;gap:10px;margin-top:14px}
-a.card{display:block;background:var(--s);border:1px solid var(--l);border-left:4px solid var(--a);border-radius:12px;padding:14px;color:inherit;text-decoration:none}
-a.card p{margin:0;color:var(--m);font-size:14px}
+body{
+  font:15px/1.4 system-ui,sans-serif;
+  color:var(--t);
+  max-width:560px;
+  min-height:100dvh;
+  margin:auto;
+  padding:20px 16px calc(36px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+  background:
+    radial-gradient(110% 42% at 50% 18%,var(--tint),transparent 70%),
+    var(--bg);
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.badge{
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--a);
+  color:var(--on);
+  font-weight:600;
+}
+.hero{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:8px 0 4px;
+}
+.hero img{
+  width:clamp(196px,80vw,368px);
+  height:clamp(196px,80vw,368px);
+  object-fit:contain;
+  filter:drop-shadow(0 14px 24px rgba(20,35,31,.16));
+  animation:float 6.5s ease-in-out infinite;
+}
+@media(prefers-color-scheme:dark){
+  .hero img{filter:drop-shadow(0 16px 28px rgba(0,0,0,.55))}
+}
+.cards{
+  display:grid;
+  gap:12px;
+  margin-top:auto;
+}
+a.card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--s);
+  border:1px solid var(--l);
+  border-left:4px solid var(--a);
+  border-radius:14px;
+  padding:18px;
+  color:inherit;
+  text-decoration:none;
+  box-shadow:var(--shadow);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+a.card h2{margin:0;font-size:17px;font-weight:650}
+a.card span{color:var(--a);font-size:18px;transition:transform .22s ease}
+a.card:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-h);
+  border-color:color-mix(in srgb,var(--a) 45%,var(--l));
+}
+a.card:hover span{transform:translateX(4px)}
+a.card:active{transform:scale(.99)}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero img,a.card,a.card span{animation:none;transition:none}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="row">
-    <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
+  <header class="topbar">
     <h1>Mire</h1>
     <span class="badge">HUB</span>
-  </div>
-</header>
-<div class="cards">
-  <a class="card" href="./journal.html">
-    <h2>Journée</h2>
-    <p>Repas, sommeil, charge mentale, gênes et tests cognitifs.</p>
-  </a>
-  <a class="card" href="./activite.html">
-    <h2>Activité sportive</h2>
-    <p>Annotations post-séance : gels, zones entrée/sortie, surface, fiabilité et export.</p>
-  </a>
-</div>
+  </header>
+
+  <section class="hero" aria-label="Logo Mire">
+    <img src="./logo/MIRE_logo_background_eraser.png" alt="Mire">
+  </section>
+
+  <main class="cards">
+    <a class="card" href="./journal.html">
+      <h2>Journée</h2>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="card" href="./activite.html">
+      <h2>Activité sportive</h2>
+      <span aria-hidden="true">→</span>
+    </a>
+  </main>
 </body>
 </html>
