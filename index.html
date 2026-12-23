@@ -205,8 +205,8 @@ function renderConfirmModal(){
       <h2>${esc(pendingConfirmTitle)}</h2>
       <p style="font-size:14px;color:var(--m)">${esc(pendingConfirmBody)}</p>
       <div class="row" style="margin-top:14px">
-        <button onclick="pendingConfirm=null;renderConfirmModal()">Annuler</button>
-        <button class="danger" onclick="advanceConfirm()">${s===1?'Étape 1/2 : Confirmer':'Étape 2/2 : Supprimer'}</button>
+        <button type="button" onclick="pendingConfirm=null;renderConfirmModal()">Annuler</button>
+        <button type="button" class="danger" onclick="advanceConfirm()">${s===1?'Étape 1/2 : Confirmer':'Étape 2/2 : Supprimer'}</button>
       </div>
     </div>
   </div>`;
@@ -269,7 +269,7 @@ function resetNutrition(scope){
   );
 }
 
-let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null;
+let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null,testGen=0;
 const today=()=>new Date().toLocaleDateString('sv');
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 function store(all){try{localStorage.setItem(KEY,JSON.stringify(all));$('status').textContent='Enregistré'}catch{$('status').textContent='Échec de l’enregistrement'}refreshMonths();hist()}
@@ -290,7 +290,7 @@ function migrateEntry(raw,d){
 }
 function openDay(d){$('date').value=d;e=migrateEntry(load()[d],d);closeOverlay();$('status').textContent='';render()}
 
-const chips=(o,sel,fn)=>'<div class="g">'+Object.entries(o).map(([k,v])=>`<button class="${sel(k)?'on':''}" onclick="${fn(k)}">${v}</button>`).join('')+'</div>';
+const chips=(o,sel,fn)=>'<div class="g">'+Object.entries(o).map(([k,v])=>`<button type="button" class="${sel(k)?'on':''}" onclick="${fn(k)}">${v}</button>`).join('')+'</div>';
 function setv(m,p,v){const x=meal(m);x[p]=x[p]===v?null:v;save();render()}
 function portion(m,p){const o=meal(m).portions;o[p]=((o[p]||0)+1)%4;save();render()}
 function plat(m,i){const n=Object.keys(PLATS)[i];const x=meal(m);Object.keys(PORTIONS).forEach((p,idx)=>x.portions[p]=PLATS[n][idx]);save();render()}
@@ -302,65 +302,163 @@ function count(k,d){e.counters[k]=Math.max(0,(e.counters[k]||0)+d);save();render
 function score10(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
 function score5(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
 function yesterday(m){const d=new Date(e.date+'T12:00');d.setDate(d.getDate()-1);const x=load()[d.toLocaleDateString('sv')]?.meals[m];if(!x){$('status').textContent='Rien à copier la veille';return}e.meals[m]=structuredClone(x);save();render()}
-const champ=(k,txt,m)=>`<div class="g"><input id="in_${k}${m||''}" placeholder="${txt}" maxlength="30"><button onclick="ajoute('${k}','${m||''}')">Ajouter</button></div>`;
+const champ=(k,txt,m)=>`<div class="g"><input id="in_${k}${m||''}" placeholder="${txt}" maxlength="30"><button type="button" onclick="ajoute('${k}','${m||''}')">Ajouter</button></div>`;
 
 const COL={ROUGE:'#ff5a5a',BLEU:'#5aa2ff',VERT:'#4ccc6c',JAUNE:'#ffd83d'},pick=a=>a[Math.random()*a.length|0];
-function clearTestTimers(){clearInterval(cdTimer);cdTimer=null;clearTimeout(waitTimer);waitTimer=null;clearTimeout(tapTimer);tapTimer=null}
-function closeOverlay(){clearTestTimers();T=R=P=overlayMode=cdNext=null;render()}
+function clearTestTimers(){
+  testGen++;
+  clearInterval(cdTimer);cdTimer=null;
+  clearTimeout(waitTimer);waitTimer=null;
+  clearTimeout(tapTimer);tapTimer=null;
+}
+function closeOverlay(){
+  clearTestTimers();
+  T=R=P=cdNext=null;
+  overlayMode=null;
+  renderOverlay();
+  render();
+}
 
 function startCountdown(mode,onDone){
   clearTestTimers();
+  const gen=testGen;
   overlayMode='countdown';
   cdLeft=3;
   cdNext={mode,label:mode==='stroop'?'Stroop':mode==='react'?'Réaction':'Tapping'};
   renderOverlay();
   cdTimer=setInterval(()=>{
+    if(gen!==testGen)return;
     cdLeft--;
-    if(cdLeft<=0){clearInterval(cdTimer);cdTimer=null;onDone()}
-    else renderOverlay();
+    if(cdLeft<=0){
+      clearInterval(cdTimer);cdTimer=null;
+      if(gen===testGen)onDone(gen);
+    }else{
+      renderOverlay();
+    }
   },1000);
 }
 
-function stroop(){startCountdown('stroop',()=>{T={n:0,err:0,rt:[]};overlayMode='stroop';trial()})}
-function trial(){const k=Object.keys(COL);T.word=pick(k);T.ink=Math.random()<.25?T.word:pick(k.filter(c=>c!=T.word));renderOverlay();requestAnimationFrame(()=>T&&(T.t=performance.now()))}
-function answer(c){if(!T||!T.t)return;const d=performance.now()-T.t;T.t=0;c==T.ink?T.rt.push(d):T.err++;if(++T.n<40)return trial();const r=T.rt.sort((a,b)=>a-b);e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};save();closeOverlay()}
+function stroop(){
+  startCountdown('stroop',gen=>{
+    if(gen!==testGen)return;
+    T={n:0,err:0,rt:[],gen};
+    overlayMode='stroop';
+    trial();
+  });
+}
+function trial(){
+  if(!T||T.gen!==testGen)return;
+  const k=Object.keys(COL);
+  T.word=pick(k);
+  T.ink=Math.random()<.25?T.word:pick(k.filter(c=>c!=T.word));
+  T.t=0;
+  renderOverlay();
+  const cur=T;
+  requestAnimationFrame(()=>{if(T===cur&&cur.gen===testGen)cur.t=performance.now()});
+}
+function answer(c){
+  if(!T||T.gen!==testGen||!T.t)return;
+  const d=performance.now()-T.t;
+  T.t=0;
+  c==T.ink?T.rt.push(d):T.err++;
+  if(++T.n<40)return trial();
+  const r=T.rt.sort((a,b)=>a-b);
+  e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};
+  save();
+  closeOverlay();
+}
 
-function react(){startCountdown('react',()=>{R={n:[],t:0,early:false};overlayMode='react';wait()})}
-function wait(){clearTimeout(waitTimer);const c=R;if(!c)return;c.t=0;renderOverlay();waitTimer=setTimeout(()=>{if(R!==c)return;c.t=performance.now();renderOverlay()},1500+Math.random()*2500)}
-function touch(){if(!R)return;if(!R.t){clearTimeout(waitTimer);R.early=true;renderOverlay();waitTimer=setTimeout(()=>{if(R){R.early=false;wait()}},750);return}R.early=false;R.n.push(performance.now()-R.t);if(R.n.length<5)return wait();R.n.sort((a,b)=>a-b);e.reaction={temps_median_ms:Math.round(R.n[2]),heure:nowHM()};e.reaction_ms=e.reaction.temps_median_ms;save();closeOverlay()}
+function react(){
+  startCountdown('react',gen=>{
+    if(gen!==testGen)return;
+    R={n:[],t:0,early:false,gen};
+    overlayMode='react';
+    wait();
+  });
+}
+function wait(){
+  clearTimeout(waitTimer);
+  const c=R;
+  if(!c||c.gen!==testGen)return;
+  c.t=0;
+  renderOverlay();
+  waitTimer=setTimeout(()=>{if(R!==c||c.gen!==testGen)return;c.t=performance.now();renderOverlay()},1500+Math.random()*2500);
+}
+function touch(){
+  const c=R;
+  if(!c||c.gen!==testGen)return;
+  if(!c.t){
+    clearTimeout(waitTimer);
+    c.early=true;
+    renderOverlay();
+    waitTimer=setTimeout(()=>{if(R===c&&c.gen===testGen){c.early=false;wait()}},750);
+    return;
+  }
+  c.early=false;
+  c.n.push(performance.now()-c.t);
+  if(c.n.length<5)return wait();
+  c.n.sort((a,b)=>a-b);
+  e.reaction={temps_median_ms:Math.round(c.n[2]),heure:nowHM()};
+  e.reaction_ms=e.reaction.temps_median_ms;
+  save();
+  closeOverlay();
+}
 
-function tapping(){startCountdown('tapping',()=>{P={n:0,run:false,done:false};overlayMode='tapping';renderOverlay()})}
-function tap(){if(!P||P.done)return;if(!P.run){P.run=true;const c=P;tapTimer=setTimeout(()=>{if(P!==c)return;c.done=true;e.tapping={appuis:c.n,heure:nowHM()};e.tapping_10s=c.n;save();renderOverlay()},10000)}P.n++;renderOverlay()}
+function tapping(){
+  startCountdown('tapping',gen=>{
+    if(gen!==testGen)return;
+    P={n:0,run:false,done:false,gen};
+    overlayMode='tapping';
+    renderOverlay();
+  });
+}
+function tap(){
+  const c=P;
+  if(!c||c.gen!==testGen||c.done)return;
+  if(!c.run){
+    c.run=true;
+    tapTimer=setTimeout(()=>{
+      if(P!==c||c.gen!==testGen)return;
+      c.done=true;
+      e.tapping={appuis:c.n,heure:nowHM()};
+      e.tapping_10s=c.n;
+      save();
+      renderOverlay();
+    },10000);
+  }
+  c.n++;
+  renderOverlay();
+}
 
 function renderOverlay(){
   const root=$('overlayRoot');
   if(!overlayMode){root.innerHTML='';return}
   if(overlayMode==='countdown'){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
-      <div class="row"><strong>${esc(cdNext?.label||'')}</strong><button class="sm" onclick="closeOverlay()">Annuler</button></div>
+      <div class="row"><strong>${esc(cdNext?.label||'')}</strong><button type="button" class="sm" onclick="closeOverlay()">Annuler</button></div>
       <div class="countdown">${cdLeft}</div>
       <p class="overlay-sub">Départ dans ${cdLeft} s…</p>
     </div></div>`;
   }else if(overlayMode==='stroop'&&T){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
-      <div class="row"><strong>Stroop</strong><button class="sm" onclick="closeOverlay()">Quitter</button></div>
+      <div class="row"><strong>Stroop</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
       <p class="overlay-sub">Essai ${T.n+1} / 40 — couleur de l’encre</p>
       <div class="stroop-word" style="color:${COL[T.ink]}">${T.word}</div>
-      <div class="stroop-grid">${Object.keys(COL).map(c=>`<button onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
+      <div class="stroop-grid">${Object.keys(COL).map(c=>`<button type="button" onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
     </div></div>`;
   }else if(overlayMode==='react'&&R){
     const ready=!!R.t;
     const msg=R.early?'Trop tôt…':(ready?'TOUCHE !':'Attends le vert…');
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
-      <div class="row"><strong>Réaction</strong><button class="sm" onclick="closeOverlay()">Quitter</button></div>
+      <div class="row"><strong>Réaction</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
       <p class="overlay-sub">Essai ${R.n.length+1} / 5</p>
-      <button class="big-pad" style="background:${ready?'#1f9d55':'var(--s)'};color:${ready?'#fff':'var(--t)'}" onpointerdown="touch()">${msg}</button>
+      <button type="button" class="big-pad" style="background:${ready?'#1f9d55':'var(--s)'};color:${ready?'#fff':'var(--t)'}" onpointerdown="touch()">${msg}</button>
     </div></div>`;
   }else if(overlayMode==='tapping'&&P){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
-      <div class="row"><strong>Tapping 10 s</strong><button class="sm" onclick="closeOverlay()">${P.done?'Terminer':'Annuler'}</button></div>
+      <div class="row"><strong>Tapping 10 s</strong><button type="button" class="sm" onclick="closeOverlay()">${P.done?'Terminer':'Annuler'}</button></div>
       <p class="overlay-sub">${P.done?`${P.n} appuis`:(P.run?'En cours…':'1er appui lance le chrono')}</p>
-      <button class="big-pad" style="font-size:64px" onpointerdown="tap()">${P.n}</button>
+      <button type="button" class="big-pad" style="font-size:64px" onpointerdown="tap()">${P.n}</button>
     </div></div>`;
   }
 }
@@ -376,36 +474,36 @@ const label10=(k,v)=>{
 const notes=()=>{
   const blocks=Object.entries(SCORES_10).map(([k,lbl])=>{
     const cur=e.echelles?.[k];
-    const btns=Array.from({length:10},(_,i)=>i+1).map(n=>`<button class="${cur===n?'on':''}" onclick="score10('${k}',${n})">${n}</button>`).join('');
+    const btns=Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="${cur===n?'on':''}" onclick="score10('${k}',${n})">${n}</button>`).join('');
     const reps=Object.entries(ANCH_10[k]).map(([n,t])=>`<li><b>${n}</b> — ${t}</li>`).join('');
     return `<section><h2>${lbl} <small>(1–10)</small></h2><div class="g10">${btns}</div><div class="def-box">${cur?esc(label10(k,cur)):'Ressenti sur 1–10'}</div><details data-t="rep_${k}"><summary>ⓘ Repères</summary><ul class="rep-col">${reps}</ul></details></section>`;
   }).join('');
   const cCur=e.echelles?.courbatures;
-  const cBtns=Object.entries(DEF_COURBATURES).map(([n,txt])=>`<button class="niv ${cCur==n?'on':''}" onclick="score5('courbatures',${n})"><b>${n}/5</b> — ${txt}</button>`).join('');
+  const cBtns=Object.entries(DEF_COURBATURES).map(([n,txt])=>`<button type="button" class="niv ${cCur==n?'on':''}" onclick="score5('courbatures',${n})"><b>${n}/5</b> — ${txt}</button>`).join('');
   return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`;
 };
 
 function renderHiddenSection(){
   const labels={petit_dej:'Petit-déjeuner',desserts:'Desserts',boissons:'Boissons',plats:'Plats types',types_jour:'Types de journée',siestes:'Sieste',durees_sieste:'Durée sieste',activites:'Activités',soiree:'Soirée',emotions:'Émotions'};
-  const rows=CAT_KEYS.flatMap(k=>(U.hidden[k]||[]).map(item=>`<div class="mgr-item"><span><small>${labels[k]} :</small> ${esc(item)}</span><button class="sm" onclick="restoreItem('${k}','${esc(item)}')">Restaurer</button></div>`));
+  const rows=CAT_KEYS.flatMap(k=>(U.hidden[k]||[]).map(item=>`<div class="mgr-item"><span><small>${labels[k]} :</small> ${esc(item)}</span><button type="button" class="sm" onclick="restoreItem('${k}','${esc(item)}')">Restaurer</button></div>`));
   if(!rows.length)return '';
   return `<div class="hidden-list"><small>Éléments masqués (récupérables)</small>${rows.join('')}</div>`;
 }
 
 function render(){
   const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
-  $('nav').innerHTML=STEPS.map((s,i)=>`<button class="${i==step?'on':''}" onclick="step=${i};render()">${s}</button>`).join('');
+  $('nav').innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i==step?'on':''}" onclick="step=${i};render()">${s}</button>`).join('');
   let h='';
-  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button onclick="count('${k}',${s})">+</button></span></div>`).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
+  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
   if(step==0)h=counters+Object.entries(MEALS).map(([m,label])=>{
     const x=e.meals[m]||{portions:{},items:[]};
-    const mgrBtn=m==='petit_dej'?`<button class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`:(m==='dejeuner'||m==='diner'?`<button class="sm" onclick="toggleMgr('plats')">Modifier</button>`:'');
-    const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
-    return `<section><div class="row"><h2>${label}</h2><div class="row">${mgrBtn}<button class="sm" onclick="yesterday('${m}')">Comme hier</button><button class="sm danger" onclick="resetNutrition('${m}')">Reset</button></div></div>`
+    const mgrBtn=m==='petit_dej'?`<button type="button" class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`:(m==='dejeuner'||m==='diner'?`<button type="button" class="sm" onclick="toggleMgr('plats')">Modifier</button>`:'');
+    const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button type="button" class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
+    return `<section><div class="row"><h2>${label}</h2><div class="row">${mgrBtn}<button type="button" class="sm" onclick="yesterday('${m}')">Comme hier</button><button type="button" class="sm danger" onclick="resetNutrition('${m}')">Reset</button></div></div>`
     +chips(SIZES,k=>x.taille==k,k=>`setv('${m}','taille','${k}')`)
     +(m=='petit_dej'
       ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
-      : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>')
+      : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button type="button" class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>')
     +(m=='dejeuner'||m=='diner'?dessertMgr+chips(DESSERT,k=>x.dessert?.includes(k),k=>`flip(meal('${m}').dessert||(meal('${m}').dessert=[]),'${k}')`)+renderSectionManager('desserts','Ajouter un dessert',m):'')
     +(m=='dejeuner'||m=='diner'?chips(CTX,k=>x.cadre==k,k=>`setv('${m}','cadre','${k}')`):'')
     +`<input type="text" placeholder="Le plat en quelques mots" value="${esc(x.texte)}" onchange="meal('${m}').texte=this.value;save()"></section>`;
@@ -413,28 +511,28 @@ function render(){
   if(step==1){
     const sp=e.sport||{};
     h='<section>'
-      +'<div class="row"><h2>Type de journée</h2><button class="sm" onclick="toggleMgr(\'types_jour\')">Modifier</button></div>'
+      +'<div class="row"><h2>Type de journée</h2><button type="button" class="sm" onclick="toggleMgr(\'types_jour\')">Modifier</button></div>'
       +chips(TYPE_JOUR,k=>e.type_jour==k,k=>`setf('type_jour','${k}')`)
       +renderSectionManager('types_jour','Ajouter un type de journée')
-      +'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
+      +'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button type="button" class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
       +chips(SIESTE,k=>e.sieste==k,k=>`setf('sieste','${k}')`)
       +renderSectionManager('siestes','Ajouter un moment de sieste')
       +(e.sieste?'<small>Durée de la sieste</small>'+chips(DUREE,k=>e.duree_sieste==k,k=>`setf('duree_sieste','${k}')`):'')
       +renderSectionManager('durees_sieste','Ajouter une durée (ex. 40 min)')
       +'</section>'
     +'<section><h2>Activité non enregistrée</h2>'+`<input type="text" placeholder="ex. volley entre amis" value="${esc(sp.nom)}" onchange="sport('nom',this.value)">`+chips(DUREE,k=>sp.duree_min==k,k=>`sport('duree_min','${k}')`)+'<small>Effort : 1 très facile, 5 dur, 10 maximal</small>'+chips(Object.fromEntries([1,2,3,4,5,6,7,8,9,10].map(i=>[i,i])),k=>sp.effort==k,k=>`sport('effort',${k})`)+'</section>'
-    +'<section><div class="row"><h2>Ce que tu as fait (journée)</h2><button class="sm" onclick="toggleMgr(\'activites\')">Modifier</button></div>'+chips(TAGS,k=>e.tags.includes(k),k=>`flip(e.tags,'${k}')`)+renderSectionManager('activites','Ajouter une activité')+'</section>'
-    +'<section><div class="row"><h2>Soirée</h2><button class="sm" onclick="toggleMgr(\'soiree\')">Modifier</button></div>'+chips(SOIR,k=>e.soir?.includes(k),k=>`flip(e.soir||(e.soir=[]),'${k}')`)+renderSectionManager('soiree','Ajouter un élément de soirée')+'</section>'
-    +'<section><div class="row"><h2>Émotions, 3 max</h2><button class="sm" onclick="toggleMgr(\'emotions\')">Modifier</button></div>'+chips({...MOTS},i=>e.mots?.includes(MOTS[i]),i=>`mot(${i})`)+renderSectionManager('emotions','Ajouter une émotion')+'</section>';
+    +'<section><div class="row"><h2>Ce que tu as fait (journée)</h2><button type="button" class="sm" onclick="toggleMgr(\'activites\')">Modifier</button></div>'+chips(TAGS,k=>e.tags.includes(k),k=>`flip(e.tags,'${k}')`)+renderSectionManager('activites','Ajouter une activité')+'</section>'
+    +'<section><div class="row"><h2>Soirée</h2><button type="button" class="sm" onclick="toggleMgr(\'soiree\')">Modifier</button></div>'+chips(SOIR,k=>e.soir?.includes(k),k=>`flip(e.soir||(e.soir=[]),'${k}')`)+renderSectionManager('soiree','Ajouter un élément de soirée')+'</section>'
+    +'<section><div class="row"><h2>Émotions, 3 max</h2><button type="button" class="sm" onclick="toggleMgr(\'emotions\')">Modifier</button></div>'+chips({...MOTS},i=>e.mots?.includes(MOTS[i]),i=>`mot(${i})`)+renderSectionManager('emotions','Ajouter une émotion')+'</section>';
   }
   if(step==2)h='<section><small>Une fois par jour, le soir. Le sommeil est celui de la nuit qui précède la date ; le reste porte sur la journée entière.</small></section>'+notes()+'<section><textarea rows="3" placeholder="Ce qui a compté aujourd’hui" onchange="e.note=this.value;save()">'+esc(e.note)+'</textarea></section>';
   if(step==3){
     const rVal=e.reaction?.temps_median_ms??e.reaction_ms,rHeure=e.reaction?.heure;
     const tVal=e.tapping?.appuis??e.tapping_10s,tHeure=e.tapping?.heure;
     h='<section><small>Décompte de 3 s + plein écran.</small></section>'
-    +'<section><h2>Test de Stroop</h2>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button onclick="stroop()">Start</button></div></section>'
-    +'<section><h2>Temps de réaction</h2>'+(rVal!=null?`<p>${rVal} ms${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Touche dès que ça passe au vert.</small>')+'<div class="g"><button onclick="react()">Start</button></div></section>'
-    +'<section><h2>Tapping 10 s</h2>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button onclick="tapping()">Start</button></div></section>';
+    +'<section><h2>Test de Stroop</h2>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button type="button" onclick="stroop()">Start</button></div></section>'
+    +'<section><h2>Temps de réaction</h2>'+(rVal!=null?`<p>${rVal} ms${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Touche dès que ça passe au vert.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
+    +'<section><h2>Tapping 10 s</h2>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button type="button" onclick="tapping()">Start</button></div></section>';
   }
   $('main').innerHTML=h;
   $('perso').innerHTML=renderHiddenSection();
