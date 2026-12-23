@@ -15,7 +15,16 @@
 body{font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);max-width:560px;margin:auto;padding:14px 14px calc(64px + env(safe-area-inset-bottom))}
 h1{font-size:20px;margin:0}h2,h3{font-size:16px;margin:0}h3{font-size:14px;color:var(--m);margin-top:12px}
 header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-section{background:var(--s);border-radius:12px;padding:12px;margin-top:10px}
+section{background:var(--s);border-radius:12px;padding:12px;margin-top:10px;border:1px solid transparent}
+section.meal-card{border-left:4px solid var(--l)}
+section.meal-card.filled{border-left-color:var(--a)}
+section.meal-card.open{border-color:var(--l);border-left:4px solid var(--a)}
+.meal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.meal-toggle{display:flex;align-items:center;gap:8px;background:none;border:none;padding:2px 4px;min-height:36px;text-align:left;font-weight:700}
+.meal-meta{font-size:12px;color:var(--m)}
+.meal-pill{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--l);color:var(--m)}
+.meal-pill.ok{background:color-mix(in srgb,var(--a) 16%,transparent);border-color:var(--a);color:var(--t);font-weight:600}
+.meal-body{margin-top:10px;padding-top:10px;border-top:1px dashed var(--l)}
 button,input,textarea,select{font:inherit;color:inherit;background:var(--s);border:1px solid var(--l);border-radius:10px;padding:9px 11px;min-height:42px}
 input[type=text],textarea{width:100%;margin-top:8px}
 button{cursor:pointer;touch-action:manipulation}
@@ -34,7 +43,9 @@ button.danger{border-color:var(--danger);color:var(--danger)}
 .def-box{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px dashed var(--l);font-size:13px;color:var(--m)}
 .rep-col{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--m);line-height:1.5}
 .rep-col li{margin:2px 0}
-nav{display:flex;gap:6px;margin-top:12px}nav button{flex:1;min-height:44px}
+nav{display:flex;gap:6px;margin-top:12px}nav button{flex:1;min-height:44px;position:relative}
+.nav-dot{display:inline-block;width:6px;height:6px;border-radius:999px;background:var(--a);margin-left:5px;vertical-align:middle}
+button.on .nav-dot{background:var(--on)}
 small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-size:13px}.i ul{padding-left:18px}
 .mgr{margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--l);background:var(--bg)}
 .mgr-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--l)}
@@ -64,9 +75,14 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
   <div class="row">
     <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
     <h1>Mire</h1>
-    <span class="badge">23/12/26</span>
+    <span class="badge">MAIN</span>
   </div>
-  <input type="date" id="date">
+  <div class="row">
+    <button type="button" class="sm" aria-label="Jour précédent" onclick="shiftDay(-1)">‹</button>
+    <input type="date" id="date">
+    <button type="button" class="sm" aria-label="Jour suivant" onclick="shiftDay(1)">›</button>
+    <button type="button" class="sm" onclick="openDay(today())">Auj.</button>
+  </div>
 </header>
 <small id="status"></small>
 <nav id="nav"></nav>
@@ -183,7 +199,17 @@ function applique(){
 }
 
 let openMgr=null;
+let openMeals=new Set(['petit_dej','dejeuner']);
 function toggleMgr(cat){openMgr=openMgr===cat?null:cat;render()}
+function toggleMeal(m){
+  if(openMeals.has(m))openMeals.delete(m);
+  else openMeals.add(m);
+  render();
+}
+function setAllMeals(open){
+  openMeals=open?new Set(Object.keys(MEALS)):new Set();
+  render();
+}
 
 function ajoute(k,m){
   const el=$('in_'+k+(m||''));if(!el)return;
@@ -308,6 +334,12 @@ function deleteTest(kind){
 
 let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null,testGen=0;
 const today=()=>new Date().toLocaleDateString('sv');
+function shiftDay(delta){
+  const base=e?.date||today();
+  const d=new Date(base+'T12:00');
+  d.setDate(d.getDate()+delta);
+  openDay(d.toLocaleDateString('sv'));
+}
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 function store(all){try{localStorage.setItem(KEY,JSON.stringify(all));$('status').textContent='Enregistré'}catch{$('status').textContent='Échec de l’enregistrement'}refreshMonths();hist()}
 const blank=d=>({schema_version:'5.0',date:d,meals:{},tags:[],soir:[],counters:{},cafe_heures:[],alcool_heures:[],echelles:{},genes:[],genes_dismissed:[],note:''});
@@ -329,7 +361,12 @@ function migrateEntry(raw,d){
   if(!merged.updated_at)merged.updated_at='1970-01-01T00:00:00.000Z';
   return merged;
 }
-function openDay(d){$('date').value=d;e=migrateEntry(load()[d],d);closeOverlay();$('status').textContent='';render()}
+function openDay(d){
+  $('date').value=d;e=migrateEntry(load()[d],d);closeOverlay();$('status').textContent='';
+  const filledKeys=Object.keys(MEALS).filter(k=>mealSummary(e.meals[k]));
+  openMeals=filledKeys.length?new Set(filledKeys):new Set(['petit_dej','dejeuner']);
+  render();
+}
 
 const chips=(o,sel,fn)=>'<div class="g">'+Object.entries(o).map(([k,v])=>`<button type="button" class="${sel(k)?'on':''}" onclick="${fn(k)}">${v}</button>`).join('')+'</div>';
 function setv(m,p,v){const x=meal(m);x[p]=x[p]===v?null:v;save();render()}
@@ -446,7 +483,7 @@ function carryGene(id,keep){
 
 function score10(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
 function score5(k,n){const ec=e.echelles||(e.echelles={});ec[k]=ec[k]===n?null:n;save();render()}
-function yesterday(m){const d=new Date(e.date+'T12:00');d.setDate(d.getDate()-1);const x=load()[d.toLocaleDateString('sv')]?.meals[m];if(!x){$('status').textContent='Rien à copier la veille';return}e.meals[m]=structuredClone(x);save();render()}
+function yesterday(m){const d=new Date(e.date+'T12:00');d.setDate(d.getDate()-1);const x=load()[d.toLocaleDateString('sv')]?.meals[m];if(!x){$('status').textContent='Rien à copier la veille';return}e.meals[m]=structuredClone(x);openMeals.add(m);save();render()}
 const champ=(k,txt,m)=>`<div class="g"><input id="in_${k}${m||''}" placeholder="${txt}" maxlength="30"><button type="button" onclick="ajoute('${k}','${m||''}')">Ajouter</button></div>`;
 
 const COL={ROUGE:'#ff5a5a',BLEU:'#5aa2ff',VERT:'#4ccc6c',JAUNE:'#ffd83d'},pick=a=>a[Math.random()*a.length|0];
@@ -737,31 +774,72 @@ function renderDrinkHours(logKey,prefix){
   }).join('')}</div>`;
 }
 
+function mealSummary(x){
+  if(!x)return '';
+  const parts=[];
+  if(x.taille)parts.push(SIZES[x.taille]||x.taille);
+  if(x.items?.length)parts.push(`${x.items.length} item(s)`);
+  const pSum=Object.values(x.portions||{}).reduce((a,b)=>a+(Number(b)||0),0);
+  if(pSum)parts.push(`${pSum} portion(s)`);
+  if(x.dessert?.length)parts.push(`dessert`);
+  if(x.cadre)parts.push(CTX[x.cadre]||x.cadre);
+  if(x.texte&&x.texte.trim())parts.push(`« ${x.texte.trim()} »`);
+  return parts.join(' · ');
+}
+
+function stepHasData(i){
+  if(!e)return false;
+  if(i===0)return Object.values(e.meals||{}).some(m=>mealSummary(m))||Object.values(e.counters||{}).some(v=>Number(v)>0);
+  if(i===1)return Boolean(e.type_jour||e.sieste||e.tags?.length||e.soir?.length||e.mots?.length||e.sport?.nom);
+  if(i===2)return Boolean(Object.keys(e.echelles||{}).length||(e.genes||[]).some(g=>g.active)||(e.note&&e.note.trim()));
+  if(i===3)return Boolean(e.stroop||e.reaction||e.reaction_ms!=null||e.tapping||e.tapping_10s!=null);
+  return false;
+}
+
 function render(){
   const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
-  $('nav').innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i==step?'on':''}" onclick="step=${i};render()">${s}</button>`).join('');
+  $('nav').innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i==step?'on':''}" onclick="setStep(${i})">${s}${stepHasData(i)?'<span class="nav-dot" aria-hidden="true"></span>':''}</button>`).join('');
   let h='';
   const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`+(k==='cafes'?renderDrinkHours('cafe_heures','Café'):'')+(k==='alcool_verres'?renderDrinkHours('alcool_heures','Verre'):'')).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
-  if(step==0)h=counters+Object.entries(MEALS).map(([m,label])=>{
-    const x=e.meals[m]||{portions:{},items:[]};
-    const mgrBtn=m==='petit_dej'
-      ? `<button type="button" class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`
-      : (m==='encas'
-        ? `<button type="button" class="sm" onclick="toggleMgr('encas')">Modifier</button>`
-        : (m==='dejeuner'||m==='diner'?`<button type="button" class="sm" onclick="toggleMgr('plats')">Modifier</button>`:''));
-    const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button type="button" class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
-    const bodyHtml=m==='petit_dej'
-      ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
-      : (m==='encas'
-        ? chips(ENCAS,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('encas','Ajouter un item en-cas',m)
-        : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button type="button" class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>');
-    return `<section><div class="row"><h2>${label}</h2><div class="row">${mgrBtn}<button type="button" class="sm" onclick="yesterday('${m}')">Comme hier</button><button type="button" class="sm danger" onclick="resetNutrition('${m}')">Reset</button></div></div>`
-    +chips(SIZES,k=>x.taille==k,k=>`setv('${m}','taille','${k}')`)
-    +bodyHtml
-    +(m=='dejeuner'||m=='diner'?dessertMgr+chips(DESSERT,k=>x.dessert?.includes(k),k=>`flip(meal('${m}').dessert||(meal('${m}').dessert=[]),'${k}')`)+renderSectionManager('desserts','Ajouter un dessert',m):'')
-    +(m=='dejeuner'||m=='diner'?chips(CTX,k=>x.cadre==k,k=>`setv('${m}','cadre','${k}')`):'')
-    +`<input type="text" placeholder="Le plat en quelques mots" value="${esc(x.texte)}" onchange="meal('${m}').texte=this.value;save()"></section>`;
-  }).join('');
+  if(step==0){
+    const toolbar=`<div class="row" style="margin-top:10px"><small>Repas (swipe ←/→ pour changer d’onglet)</small><div class="row"><button type="button" class="sm" onclick="setAllMeals(true)">Tout déplier</button><button type="button" class="sm" onclick="setAllMeals(false)">Tout réduire</button></div></div>`;
+    h=counters+toolbar+Object.entries(MEALS).map(([m,label])=>{
+      const x=e.meals[m]||{portions:{},items:[]};
+      const sum=mealSummary(x);
+      const isOpen=openMeals.has(m);
+      const mgrBtn=m==='petit_dej'
+        ? `<button type="button" class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`
+        : (m==='encas'
+          ? `<button type="button" class="sm" onclick="toggleMgr('encas')">Modifier</button>`
+          : (m==='dejeuner'||m==='diner'?`<button type="button" class="sm" onclick="toggleMgr('plats')">Modifier</button>`:''));
+      const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button type="button" class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
+      const bodyHtml=m==='petit_dej'
+        ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
+        : (m==='encas'
+          ? chips(ENCAS,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('encas','Ajouter un item en-cas',m)
+          : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button type="button" class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>');
+      return `<section class="meal-card ${sum?'filled':''} ${isOpen?'open':''}">
+        <div class="meal-head">
+          <button type="button" class="meal-toggle" aria-expanded="${isOpen}" onclick="toggleMeal('${m}')">
+            <span>${isOpen?'▾':'▸'}</span>
+            <span>${label}</span>
+            <span class="meal-pill ${sum?'ok':''}">${sum?'rempli':'vide'}</span>
+          </button>
+          <div class="row">
+            ${isOpen?`${mgrBtn}<button type="button" class="sm" onclick="yesterday('${m}')">Comme hier</button><button type="button" class="sm danger" onclick="resetNutrition('${m}')">Reset</button>`:`<button type="button" class="sm" onclick="toggleMeal('${m}')">Ouvrir</button>`}
+          </div>
+        </div>
+        ${!isOpen && sum ? `<div class="meal-meta" style="margin-top:4px">${esc(sum)}</div>` : ''}
+        ${isOpen ? `<div class="meal-body">
+          ${chips(SIZES,k=>x.taille==k,k=>`setv('${m}','taille','${k}')`)}
+          ${bodyHtml}
+          ${(m=='dejeuner'||m=='diner')?dessertMgr+chips(DESSERT,k=>x.dessert?.includes(k),k=>`flip(meal('${m}').dessert||(meal('${m}').dessert=[]),'${k}')`)+renderSectionManager('desserts','Ajouter un dessert',m):''}
+          ${(m=='dejeuner'||m=='diner')?chips(CTX,k=>x.cadre==k,k=>`setv('${m}','cadre','${k}')`):''}
+          <input type="text" placeholder="Le plat en quelques mots" value="${esc(x.texte)}" onchange="meal('${m}').texte=this.value;save()">
+        </div>` : ''}
+      </section>`;
+    }).join('');
+  }
   if(step==1){
     const sp=e.sport||{};
     h='<section>'
@@ -793,10 +871,34 @@ function render(){
   for(const t of ouverts){const el=document.querySelector(`details[data-t="${t}"]`);if(el)el.open=true}
 }
 
+function setStep(i){
+  step=Math.min(STEPS.length-1,Math.max(0,i));
+  render();
+  $('nav').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* Swipe horizontal pour passer de Repas -> Journée -> Notes -> Tests */
+let swipeStart=null;
+$('main').addEventListener('pointerdown',ev=>{
+  if(overlayMode||pendingConfirm)return;
+  if(ev.pointerType==='mouse'&&ev.buttons!==1)return;
+  if(ev.target.closest('input,textarea,select,.big-pad,.time-chips'))return;
+  swipeStart={x:ev.clientX,y:ev.clientY,id:ev.pointerId};
+},{passive:true});
+$('main').addEventListener('pointerup',ev=>{
+  if(!swipeStart||ev.pointerId!==swipeStart.id||overlayMode||pendingConfirm)return;
+  const dx=ev.clientX-swipeStart.x,dy=ev.clientY-swipeStart.y;
+  swipeStart=null;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35)return;
+  if(dx<0 && step<STEPS.length-1)setStep(step+1);
+  else if(dx>0 && step>0)setStep(step-1);
+},{passive:true});
+$('main').addEventListener('pointercancel',()=>{swipeStart=null},{passive:true});
+
 function resumeJour(x){
   if(!x)return '';
   const parts=[];
-  const mealsCount=Object.values(x.meals||{}).filter(m=>m&&(m.taille||m.texte||(m.items&&m.items.length)||Object.values(m.portions||{}).some(v=>v>0))).length;
+  const mealsCount=Object.values(x.meals||{}).filter(m=>mealSummary(m)).length;
   if(mealsCount)parts.push(`${mealsCount} repas`);
   if(x.cafe_heures?.length)parts.push(`${x.cafe_heures.length} café(s)`);
   if(x.alcool_heures?.length)parts.push(`${x.alcool_heures.length} verre(s)`);
