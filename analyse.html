@@ -13,7 +13,7 @@
   color-scheme:light dark;
   --bg:#f3f6f5;--surface:#fff;--surface-2:#f6f8f7;--text:#172923;--muted:#66766f;
   --line:#dce5e1;--accent:#087b65;--accent-soft:#e5f4ef;--danger:#bf5353;--warn:#c78325;
-  --blue:#3977bd;--purple:#7957ad;--shadow:0 7px 22px -18px rgba(13,49,37,.45);
+  --blue:#3977bd;--purple:#7957ad;--shadow:0 8px 24px -18px rgba(13,49,37,.45);
 }
 @media(prefers-color-scheme:dark){
   :root{
@@ -24,289 +24,148 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0 auto;padding:12px 14px calc(48px + env(safe-area-inset-bottom));max-width:720px;
+  margin:0 auto;padding:12px 14px calc(48px + env(safe-area-inset-bottom));max-width:680px;
   color:var(--text);
-  background:radial-gradient(120% 24% at 50% 0,color-mix(in srgb,var(--accent) 11%,transparent),transparent),var(--bg);
+  background:radial-gradient(120% 24% at 50% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent),var(--bg);
   background-attachment:fixed;
-  font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font:15px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   -webkit-tap-highlight-color:transparent;
   touch-action:pan-y pinch-zoom;
 }
 button,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:40px}
-button{cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,transform .12s}
+button{cursor:pointer;touch-action:manipulation;transition:transform .12s,background .15s}
 button:active{transform:scale(.97)}
-button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
 a{color:var(--accent)}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 10px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}
 .brand{display:flex;align-items:center;gap:9px}
 .brand img{width:28px;height:28px;object-fit:contain}
-h1{font-size:20px;line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:750}
-.top-actions{display:flex;align-items:center;gap:10px}
-.top-actions a{text-decoration:none;font-weight:650;font-size:13px;white-space:nowrap}
-.data-tag{font-size:10px;font-weight:750;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:4px 8px;border-radius:999px}
+h1{font-size:20px;line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:760}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:36px;border-radius:999px;font-size:13px;font-weight:650;background:var(--surface);border:1px solid var(--line);color:var(--accent);text-decoration:none}
 
-.panel{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--shadow);min-width:0}
-.panel h2{font-size:16px;line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:720}
-.panel h3{font-size:14px;line-height:1.3;margin:0;font-weight:700}
-.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:750;margin-bottom:3px}
-.subtext{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:4px}
+.range-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.range-pills{display:flex;gap:5px;flex:1}
+.range-pills button{flex:1;min-height:34px;padding:4px 6px;font-size:12px;font-weight:650;border-radius:999px;background:var(--surface)}
+.range-pills button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.range-count{font-size:11px;color:var(--muted);white-space:nowrap}
 
-.pill{display:inline-flex;align-items:center;font-size:10px;line-height:1.25;font-weight:700;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}
-.pill.reference{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 25%,var(--line))}
-.pill.estimate{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-color:color-mix(in srgb,var(--warn) 32%,var(--line))}
-
-.range-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.range-grid button{min-height:38px;font-size:12px;font-weight:650;background:var(--surface-2)}
-.range-grid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-.tabs button{min-height:40px;font-size:13px;font-weight:650;background:var(--surface-2);padding:6px 4px}
-.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-
-details.advanced{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
-details.advanced summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:650;list-style:none;display:flex;align-items:center;justify-content:space-between}
-details.advanced summary::-webkit-details-marker{display:none}
-details.advanced summary::after{content:"＋";font-size:14px;color:var(--accent)}
-details.advanced[open] summary::after{content:"−"}
-.filter-opts{display:grid;gap:9px;margin-top:10px}
-.filter-opts select{width:100%;padding:7px 10px;background:var(--surface-2)}
-.check-row{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
-.check-row label{display:flex;align-items:center;gap:6px}
-.check-row input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
-
-.signal{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
-.signal b{display:block;font-size:14px}
+.signal{padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);box-shadow:var(--shadow);margin-bottom:14px}
+.signal b{display:block;font-size:16px;letter-spacing:-.01em}
 .signal small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 
-.overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.kpi-label{display:block;color:var(--muted);font-size:11px}
-.kpi-value{display:block;font-size:19px;font-weight:760;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
-.kpi-foot{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  text-align:left;width:100%;padding:14px;border-radius:18px;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+  box-shadow:var(--shadow);min-height:132px;
+}
+.card.wide{grid-column:1/-1;min-height:112px}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.card-label{font-size:12px;font-weight:700;color:var(--muted)}
+.dot-status{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:var(--line)}
+.dot-status.ok{background:#1f9d55}
+.dot-status.warn{background:var(--warn)}
+.dot-status.bad{background:var(--danger)}
+.card-val{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.card-sub{font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card-more{color:var(--accent);font-weight:700;white-space:nowrap}
+svg.spark{width:100%;height:30px;display:block;margin-top:2px}
 
-.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-.metric{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:7px 8px;min-width:0}
+.panel{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:18px;padding:15px;margin-top:12px;box-shadow:var(--shadow)}
+.panel h2{font-size:17px;margin:0;letter-spacing:-.02em}
+.panel h3{font-size:14px;margin:0;font-weight:700}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.subtext{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.pill.ok{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 25%,var(--line))}
+.pill.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-color:color-mix(in srgb,var(--warn) 32%,var(--line))}
+
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.metric{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:8px}
 .metric span{display:block;font-size:10px;color:var(--muted)}
 .metric b{display:block;font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}
-.metric small{display:block;font-size:9px;color:var(--muted);margin-top:1px}
 
-.chart-wrap{width:100%;margin-top:10px;overflow:hidden}
+.chart-wrap{width:100%;margin-top:12px;overflow:hidden}
 svg.chart{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;color:var(--muted);font-size:11px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .swatch{width:12px;height:8px;border-radius:2px;display:inline-block;opacity:.45}
-.empty{padding:14px 10px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:12px;margin-top:8px;background:var(--surface-2)}
+.empty{padding:16px 10px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:12px;margin-top:8px;background:var(--surface-2)}
 
-.subpanel{margin-top:10px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.subpanel{margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
 .compare-box{margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);padding:12px}
-.compare-title{font-size:12px;font-weight:750;margin-bottom:4px}
+.compare-title{font-size:12px;font-weight:750;margin-bottom:3px}
 .compare-result{font-size:14px;font-weight:720;font-variant-numeric:tabular-nums}
-.compare-note{color:var(--muted);font-size:11px;line-height:1.4;margin-top:4px}
+.compare-note{color:var(--muted);font-size:11px;margin-top:3px}
 
-.insight-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-.insight-row:last-child{border-bottom:0;padding-bottom:2px}
-.insight-label{font-size:12px;color:var(--muted)}
-.insight-value{font-size:12px;font-weight:750;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.footnote{font-size:10px;line-height:1.45;color:var(--muted);margin:12px 2px 0}
+details.opts{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+details.opts summary{cursor:pointer;font-size:12px;font-weight:650;color:var(--muted)}
+.opts-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center;font-size:12px;color:var(--muted)}
+.opts-row select{flex:1;min-width:130px;min-height:36px;padding:4px 10px}
+.opts-row label{display:flex;align-items:center;gap:5px}
 .hidden{display:none}
-@media(min-width:620px){
-  .overview{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .panel{padding:16px}
-}
 </style>
 </head>
 <body>
+
 <header class="topbar">
   <div class="brand">
     <img src="./logo/MIRE_logo_background_eraser.png" alt="" width="28" height="28">
-    <h1>Analyse</h1>
+    <h1 id="pageTitle">Analyse</h1>
   </div>
-  <div class="top-actions">
-    <span class="data-tag">DATA</span>
-    <a href="./index.html">← Hub</a>
+  <div id="topRight">
+    <a class="back-btn" href="./index.html">← Hub</a>
   </div>
 </header>
 
-<section class="panel" style="margin-top:0">
-  <div class="panel-head">
-    <h2>Période &amp; vue</h2>
-    <span class="pill" id="rangeCount">0 j · 0 sé.</span>
-  </div>
-  <div class="range-grid" id="rangeBtns" role="group" aria-label="Période">
+<div class="range-bar">
+  <div class="range-pills" id="rangeBtns">
     <button type="button" data-days="14">14 j</button>
     <button type="button" data-days="30" class="on">30 j</button>
     <button type="button" data-days="90">90 j</button>
     <button type="button" data-days="0">Tout</button>
   </div>
-  <div class="tabs" id="viewTabs" role="tablist">
-    <button type="button" class="on" data-tab="overview">Synthèse</button>
-    <button type="button" data-tab="tests">Tests &amp; A/B</button>
-    <button type="button" data-tab="body">Charge &amp; corps</button>
+  <span class="range-count" id="rangeCount">0 j</span>
+</div>
+
+<!-- VUE 0 : DASHBOARD D'ACCUEIL -->
+<main id="view-home">
+  <div class="signal" id="signalBox">
+    <b id="signalTitle">En attente de données</b>
+    <small id="signalSub">—</small>
   </div>
-  <details class="advanced">
-    <summary>Filtres avancés</summary>
-    <div class="filter-opts">
-      <select id="sportFilter" aria-label="Sport">
-        <option value="">Tous les sports (séances)</option>
+
+  <div class="dash-grid" id="dashGrid"></div>
+
+  <details class="opts">
+    <summary>Filtres avancés (sport, « avant », zones)</summary>
+    <div class="opts-row">
+      <select id="sportFilter">
+        <option value="">Tous sports</option>
         <option value="trail">Trail</option>
         <option value="route">Route</option>
         <option value="rando">Rando</option>
         <option value="velo">Vélo</option>
         <option value="renfo">Renfo</option>
       </select>
-      <div class="check-row">
-        <label><input type="checkbox" id="incAvant">Inclure « avant »</label>
-        <label><input type="checkbox" id="showZones" checked>Zones de référence</label>
-      </div>
+      <label><input type="checkbox" id="incAvant"> Inclure « avant »</label>
+      <label><input type="checkbox" id="showZones" checked> Zones ref</label>
     </div>
   </details>
-</section>
+</main>
 
-<div class="signal" id="signalBox">
-  <b id="signalTitle">En attente de données</b>
-  <small id="signalSub">—</small>
-</div>
-
-<div class="overview" id="kpis"></div>
-
-<!-- ONGLET 1 : SYNTHÈSE -->
-<div id="tab-overview">
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Récupération</div>
-        <h2>Fraîcheur · Hooper</h2>
-        <span class="subtext">Plus bas = plus frais.</span>
-      </div>
-      <span class="pill reference">4–12 / 13–18 / 19–28</span>
-    </div>
-    <div class="metric-grid" id="hooperStats"></div>
-    <div class="chart-wrap" id="cHooper"></div>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--accent)"></i>Score</span>
-      <span><i class="dot" style="background:var(--warn)"></i>Moy. 7 j</span>
-      <span><i class="swatch" style="background:#1f9d55"></i>Frais</span>
-      <span><i class="swatch" style="background:#c78325"></i>Vigilance</span>
-      <span><i class="swatch" style="background:#bf5353"></i>Fatigue</span>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="eyebrow">Exploration</div>
-    <h2>Repères &amp; croisements rapides</h2>
-    <div id="corrTable" style="margin-top:6px"></div>
-  </section>
-</div>
-
-<!-- ONGLET 2 : TESTS & A/B -->
-<div id="tab-tests" class="hidden">
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Comparaison A/B</div>
-        <h2>Stroop classique vs bande btn</h2>
-        <span class="subtext">Même axe (150–850 ms). Écart calculé uniquement sur les jours où les deux tests sont faits.</span>
-      </div>
-      <span class="pill" id="abBadge">en attente</span>
-    </div>
-
-    <div class="compare-box" id="stroopCompare"></div>
-
-    <div class="subpanel">
-      <div class="panel-head">
-        <h3>Stroop classique</h3>
-        <span class="pill reference">350–650 ms</span>
-      </div>
-      <div class="metric-grid" id="stroopClassicStats"></div>
-      <div class="chart-wrap" id="cStroopClassic"></div>
-    </div>
-
-    <div class="subpanel">
-      <div class="panel-head">
-        <h3>Stroop « bande btn »</h3>
-        <span class="pill estimate">À calibrer</span>
-      </div>
-      <div class="metric-grid" id="stroopBandStats"></div>
-      <div class="chart-wrap" id="cStroopBand"></div>
-    </div>
-
-    <div class="subpanel">
-      <div class="panel-head">
-        <h3>Réaction tactile</h3>
-        <span class="pill reference">180–320 ms</span>
-      </div>
-      <div class="metric-grid" id="reactionStats"></div>
-      <div class="chart-wrap" id="cReaction"></div>
-    </div>
-  </section>
-</div>
-
-<!-- ONGLET 3 : CHARGE & CORPS -->
-<div id="tab-body" class="hidden">
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Charge</div>
-        <h2>Effort réel − prévu</h2>
-      </div>
-      <span class="pill reference">Tolérance −1..+1</span>
-    </div>
-    <div class="metric-grid" id="effortStats"></div>
-    <div class="chart-wrap" id="cEffort"></div>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--danger)"></i>Plus dur</span>
-      <span><i class="dot" style="background:var(--accent)"></i>Conforme / plus facile</span>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Signal corporel</div>
-        <h2>Gênes localisées (max/j)</h2>
-      </div>
-      <span class="pill reference">0–2 / 3–4 / ≥ 5</span>
-    </div>
-    <div class="metric-grid" id="genesStats"></div>
-    <div class="chart-wrap" id="cGenes"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Habitudes</div>
-        <h2>Portions / jour</h2>
-      </div>
-      <span class="pill">Tendance</span>
-    </div>
-    <div class="metric-grid" id="portionsStats"></div>
-    <div class="chart-wrap" id="cPortions"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Hydratation</div>
-        <h2>Eau (L / jour)</h2>
-      </div>
-      <span class="pill estimate">Repère 1,5–2,5 L</span>
-    </div>
-    <div class="metric-grid" id="waterStats"></div>
-    <div class="chart-wrap" id="cWater"></div>
-  </section>
-</div>
-
-<p class="footnote">100 % local (<code>mire_v5</code> &amp; <code>mire_v5_activites</code>). Zones colorées indicatives, à affiner après 2–3 semaines de saisies régulières.</p>
+<!-- VUES DÉTAILLÉES -->
+<main id="view-detail" class="hidden"></main>
 
 <script>
 const J_KEY = 'mire_v5';
 const A_KEY = 'mire_v5_activites';
 const $ = id => document.getElementById(id);
+
 let daysLimit = 30;
-let activeTab = 'overview';
+let currentView = 'home';
 
 const loadJournal = () => { try { return JSON.parse(localStorage.getItem(J_KEY)) || {}; } catch { return {}; } };
 const loadActs = () => { try { const a = JSON.parse(localStorage.getItem(A_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
@@ -329,6 +188,13 @@ function movingAvg(points, win=7){
     return { x:p.x, y: sl.length ? sl.reduce((a,b)=>a+b,0)/sl.length : null };
   });
 }
+function toPosNum(v){
+  if(v && typeof v === 'object') v = v.temps_median_ms ?? v.median_ms ?? v.ms ?? v.value ?? null;
+  if(v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 function getFiltered(){
   const cut = cutoffIso(daysLimit);
   const sport = $('sportFilter').value;
@@ -344,14 +210,7 @@ function getFiltered(){
     .sort((a,b)=>(a.date+String(a.ordre||1)).localeCompare(b.date+String(b.ordre||1)));
   return { jList, aList };
 }
-function toPosNum(v){
-  if(v && typeof v === 'object') v = v.temps_median_ms ?? v.median_ms ?? v.ms ?? v.value ?? null;
-  if(v === null || v === undefined || v === '') return null;
-  const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
 
-/* Extraction unifiée Stroop : gère e.mesures.stroop (variante) ET alias GPT */
 function collectStroop(jList){
   const classicMap = new Map(), bandMap = new Map();
   for(const row of jList){
@@ -372,237 +231,292 @@ function collectStroop(jList){
   return { classic: toPts(classicMap), band: toPts(bandMap), classicMap, bandMap };
 }
 
-function renderMetrics(elId, items){
-  $(elId).innerHTML = items.map(it=>`<div class="metric"><span>${it.label}</span><b>${it.value}</b>${it.note?`<small>${it.note}</small>`:''}</div>`).join('');
-}
-function renderMeasureStats(elId, points, unit='ms'){
-  if(!points.length){ $(elId).innerHTML = ''; return; }
-  const last = points[points.length-1];
-  renderMetrics(elId,[
-    {label:'Dernière',value:`${Math.round(last.y)} ${unit}`,note:fmtDate(last.x)},
-    {label:'Moyenne',value:`${Math.round(avg(points.map(p=>p.y)))} ${unit}`},
-    {label:'Mesures',value:String(points.length)}
-  ]);
-}
-function renderLineChart(elId, series, opts={}){
-  const box = $(elId);
-  const valid = series.flatMap(s=>s.data.filter(p=>p.y!=null));
-  if(!valid.length){ box.innerHTML = '<div class="empty">Pas encore de mesures sur cette période.</div>'; return; }
-  const showZones = $('showZones').checked;
-  const W = 500, H = 156, padL = 36, padR = 10, padT = 12, padB = 26;
-  const innerW = W-padL-padR, innerH = H-padT-padB;
-  const labels = [...new Set(series.flatMap(s=>s.data.map(p=>p.x)))].sort();
-  const ys = valid.map(p=>p.y);
-  let yMin = opts.yMin != null ? opts.yMin : Math.floor(Math.min(...ys));
-  let yMax = opts.yMax != null ? opts.yMax : Math.ceil(Math.max(...ys));
-  if(yMax <= yMin) yMax = yMin + 1;
-  const xPos = x => labels.length===1 ? padL+innerW/2 : padL+(labels.indexOf(x)/(labels.length-1))*innerW;
-  const yPos = y => padT+innerH-((y-yMin)/(yMax-yMin))*innerH;
-
-  let bands = '';
-  if(showZones && Array.isArray(opts.bands)){
-    for(const b of opts.bands){
-      const lo = Math.max(yMin,b.from), hi = Math.min(yMax,b.to);
-      if(hi<=lo) continue;
-      bands += `<rect x="${padL}" y="${yPos(hi).toFixed(1)}" width="${innerW}" height="${(yPos(lo)-yPos(hi)).toFixed(1)}" fill="${b.color}" opacity="${b.opacity??.12}"/>`;
-    }
-  }
-  let grid = '';
-  for(let i=0;i<=2;i++){
-    const v = yMin+(i/2)*(yMax-yMin), y = yPos(v);
-    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
-    grid += `<text x="${padL-6}" y="${y+3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(v*10)/10}</text>`;
-  }
-  const step = Math.max(1, Math.ceil(labels.length/4));
-  const xLabels = labels.map((lbl,i)=>(i===0||i===labels.length-1||i%step===0)
-    ? `<text x="${xPos(lbl)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmtDate(lbl)}</text>` : '').join('');
-
-  const paths = series.map(s=>{
-    const pts = s.data.filter(p=>p.y!=null);
-    if(!pts.length) return '';
-    const d = pts.map((p,i)=>`${i===0?'M':'L'}${xPos(p.x).toFixed(1)},${yPos(p.y).toFixed(1)}`).join(' ');
-    const dots = s.noDots ? '' : pts.map(p=>`<circle cx="${xPos(p.x).toFixed(1)}" cy="${yPos(p.y).toFixed(1)}" r="3.2" fill="${s.color}"><title>${fmtDate(p.x)} : ${Math.round(p.y*10)/10}</title></circle>`).join('');
-    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width||2.3}" ${s.dash?'stroke-dasharray="'+s.dash+'"':''} stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
-  }).join('');
-
-  box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${bands}${grid}${xLabels}${paths}</svg>`;
-}
-function renderBarChart(elId, items){
-  const box = $(elId);
-  if(!items.length){ box.innerHTML = '<div class="empty">Aucune séance avec difficulté attendue et réelle.</div>'; return; }
-  const showZones = $('showZones').checked;
-  const W = 500, H = 152, padL = 32, padR = 10, padT = 12, padB = 26;
-  const innerW = W-padL-padR, innerH = H-padT-padB;
-  const maxAbs = Math.max(2,...items.map(i=>Math.abs(i.diff)));
-  const zeroY = padT+innerH/2;
-  const barW = Math.max(4, Math.min(24,(innerW/items.length)-4));
-  let svg = '';
-  if(showZones){
-    const hTol = (1/maxAbs)*(innerH/2);
-    svg += `<rect x="${padL}" y="${(zeroY-hTol).toFixed(1)}" width="${innerW}" height="${(hTol*2).toFixed(1)}" fill="var(--accent)" opacity=".11"/>`;
-  }
-  svg += `<line x1="${padL}" y1="${zeroY}" x2="${W-padR}" y2="${zeroY}" stroke="var(--line)" stroke-width="1.2"/>`;
-  svg += `<text x="${padL-6}" y="${padT+5}" text-anchor="end" font-size="10" fill="var(--muted)">+${maxAbs.toFixed(1)}</text>`;
-  svg += `<text x="${padL-6}" y="${zeroY+3.5}" text-anchor="end" font-size="10" fill="var(--muted)">0</text>`;
-  svg += `<text x="${padL-6}" y="${H-padB+2}" text-anchor="end" font-size="10" fill="var(--muted)">−${maxAbs.toFixed(1)}</text>`;
-  items.forEach((it,i)=>{
-    const cx = padL+((i+.5)/items.length)*innerW;
-    const h = (Math.abs(it.diff)/maxAbs)*(innerH/2);
-    const y = it.diff>=0 ? zeroY-h : zeroY;
-    const col = it.diff>0 ? 'var(--danger)' : 'var(--accent)';
-    svg += `<rect x="${(cx-barW/2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(3,h).toFixed(1)}" rx="3" fill="${col}"><title>${fmtDate(it.date)} : ${it.diff>0?'+':''}${it.diff.toFixed(2)}</title></rect>`;
-    if(items.length<=8||i===0||i===items.length-1) svg += `<text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)">${fmtDate(it.date)}</text>`;
-  });
-  box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${svg}</svg>`;
-}
 function totalPortions(entry){
   let s = 0;
   for(const m of Object.values(entry.meals||{})) for(const v of Object.values(m?.portions||{})) s += Number(v)||0;
   return s || null;
 }
 
-function render(){
-  const { jList, aList } = getFiltered();
-  const uniqueDays = new Set([...jList.map(x=>x.date), ...aList.map(x=>x.date)]);
-  $('rangeCount').textContent = `${uniqueDays.size} j · ${aList.length} sé.`;
+function sparkSvg(points, color='var(--accent)'){
+  const vals = points.map(p=>p.y).filter(v=>typeof v==='number' && Number.isFinite(v));
+  if(vals.length < 2) return '';
+  const W=140, H=28, pad=3;
+  const min=Math.min(...vals), max=Math.max(...vals);
+  const span = max - min || 1;
+  const pts = vals.map((v,i)=>{
+    const x = pad + (i/(vals.length-1))*(W-pad*2);
+    const y = pad + (H-pad*2) - ((v-min)/span)*(H-pad*2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
 
+function lineChartHtml(series, opts={}){
+  const valid = series.flatMap(s=>s.data.filter(p=>p.y!=null));
+  if(!valid.length) return '<div class="empty">Pas encore de mesures sur cette période.</div>';
+  const showZones = $('showZones').checked;
+  const W=500, H=162, padL=36, padR=10, padT=12, padB=26;
+  const innerW=W-padL-padR, innerH=H-padT-padB;
+  const labels=[...new Set(series.flatMap(s=>s.data.map(p=>p.x)))].sort();
+  const ys=valid.map(p=>p.y);
+  let yMin=opts.yMin!=null?opts.yMin:Math.floor(Math.min(...ys));
+  let yMax=opts.yMax!=null?opts.yMax:Math.ceil(Math.max(...ys));
+  if(yMax<=yMin) yMax=yMin+1;
+  const xPos=x=>labels.length===1?padL+innerW/2:padL+(labels.indexOf(x)/(labels.length-1))*innerW;
+  const yPos=y=>padT+innerH-((y-yMin)/(yMax-yMin))*innerH;
+  let bands='';
+  if(showZones&&Array.isArray(opts.bands)){
+    for(const b of opts.bands){
+      const lo=Math.max(yMin,b.from),hi=Math.min(yMax,b.to);
+      if(hi<=lo)continue;
+      bands+=`<rect x="${padL}" y="${yPos(hi).toFixed(1)}" width="${innerW}" height="${(yPos(lo)-yPos(hi)).toFixed(1)}" fill="${b.color}" opacity="${b.opacity??.12}"/>`;
+    }
+  }
+  let grid='';
+  for(let i=0;i<=2;i++){
+    const v=yMin+(i/2)*(yMax-yMin),y=yPos(v);
+    grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+    grid+=`<text x="${padL-6}" y="${y+3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(v*10)/10}</text>`;
+  }
+  const step=Math.max(1,Math.ceil(labels.length/4));
+  const xLabels=labels.map((l,i)=>(i===0||i===labels.length-1||i%step===0)?`<text x="${xPos(l)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmtDate(l)}</text>`:'').join('');
+  const paths=series.map(s=>{
+    const pts=s.data.filter(p=>p.y!=null);
+    if(!pts.length)return'';
+    const d=pts.map((p,i)=>`${i===0?'M':'L'}${xPos(p.x).toFixed(1)},${yPos(p.y).toFixed(1)}`).join(' ');
+    const dots=s.noDots?'':pts.map(p=>`<circle cx="${xPos(p.x).toFixed(1)}" cy="${yPos(p.y).toFixed(1)}" r="3.2" fill="${s.color}"><title>${fmtDate(p.x)} : ${Math.round(p.y*10)/10}</title></circle>`).join('');
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width||2.3}" ${s.dash?'stroke-dasharray="'+s.dash+'"':''} stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+  }).join('');
+  return `<div class="chart-wrap"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${bands}${grid}${xLabels}${paths}</svg></div>`;
+}
+
+function barDiffHtml(items){
+  if(!items.length) return '<div class="empty">Aucune séance avec difficulté attendue et réelle.</div>';
+  const showZones=$('showZones').checked;
+  const W=500,H=156,padL=32,padR=10,padT=12,padB=26;
+  const innerW=W-padL-padR,innerH=H-padT-padB;
+  const maxAbs=Math.max(2,...items.map(i=>Math.abs(i.diff)));
+  const zeroY=padT+innerH/2;
+  const barW=Math.max(4,Math.min(24,(innerW/items.length)-4));
+  let svg='';
+  if(showZones){
+    const hTol=(1/maxAbs)*(innerH/2);
+    svg+=`<rect x="${padL}" y="${(zeroY-hTol).toFixed(1)}" width="${innerW}" height="${(hTol*2).toFixed(1)}" fill="var(--accent)" opacity=".12"/>`;
+  }
+  svg+=`<line x1="${padL}" y1="${zeroY}" x2="${W-padR}" y2="${zeroY}" stroke="var(--line)" stroke-width="1.2"/>`;
+  svg+=`<text x="${padL-6}" y="${padT+5}" text-anchor="end" font-size="10" fill="var(--muted)">+${maxAbs.toFixed(1)}</text>`;
+  svg+=`<text x="${padL-6}" y="${zeroY+3.5}" text-anchor="end" font-size="10" fill="var(--muted)">0</text>`;
+  svg+=`<text x="${padL-6}" y="${H-padB+2}" text-anchor="end" font-size="10" fill="var(--muted)">−${maxAbs.toFixed(1)}</text>`;
+  items.forEach((it,i)=>{
+    const cx=padL+((i+.5)/items.length)*innerW;
+    const h=(Math.abs(it.diff)/maxAbs)*(innerH/2);
+    const y=it.diff>=0?zeroY-h:zeroY;
+    const col=it.diff>0?'var(--danger)':'var(--accent)';
+    svg+=`<rect x="${(cx-barW/2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(3,h).toFixed(1)}" rx="3" fill="${col}"><title>${fmtDate(it.date)} : ${it.diff>0?'+':''}${it.diff.toFixed(2)}</title></rect>`;
+    if(items.length<=8||i===0||i===items.length-1) svg+=`<text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)">${fmtDate(it.date)}</text>`;
+  });
+  return `<div class="chart-wrap"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${svg}</svg></div>`;
+}
+
+function metricsHtml(items){
+  return `<div class="metric-grid">${items.map(it=>`<div class="metric"><span>${it.label}</span><b>${it.value}</b></div>`).join('')}</div>`;
+}
+
+function computeData(){
+  const { jList, aList } = getFiltered();
   const hooperPts = jList.map(x=>({ x:x.date, y:x.hooper?.total==null?null:Number(x.hooper.total) })).filter(p=>p.y!=null);
-  const hAvg = avg(hooperPts.map(p=>p.y));
-  const hLast = hooperPts[hooperPts.length-1];
   const diffItems = aList.filter(x=>x.diff_attendue!=null&&x.diff_moyenne!=null)
     .map(x=>({ date:x.date, diff:Number(x.diff_moyenne)-Number(x.diff_attendue) })).filter(x=>Number.isFinite(x.diff));
-  const dAvg = avg(diffItems.map(x=>x.diff));
   const genePts = jList.map(x=>{
-    const act = (x.genes||[]).filter(g=>g.active).map(g=>Number(g.intensite)||0);
+    const act=(x.genes||[]).filter(g=>g.active).map(g=>Number(g.intensite)||0);
     return { x:x.date, y:act.length?Math.max(...act):null };
   }).filter(p=>p.y!=null);
-  const maxGene = genePts.length ? Math.max(...genePts.map(p=>p.y)) : 0;
-
-  // Signal unique
-  const sig = $('signalBox');
-  if(maxGene >= 5){
-    sig.style.borderLeftColor = 'var(--danger)';
-    $('signalTitle').textContent = `Alerte gêne active (${maxGene}/10)`;
-    $('signalSub').textContent = 'Privilégie le contrôle de la charge et la récupération.';
-  } else if(hAvg != null && hAvg >= 19){
-    sig.style.borderLeftColor = 'var(--danger)';
-    $('signalTitle').textContent = `Fatigue marquée (Hooper ${hAvg.toFixed(1)}/28)`;
-    $('signalSub').textContent = 'Allège l’intensité prévue sur les prochains jours.';
-  } else if((hAvg != null && hAvg >= 13) || (dAvg != null && dAvg > 1)){
-    sig.style.borderLeftColor = 'var(--warn)';
-    $('signalTitle').textContent = 'Vigilance modérée';
-    $('signalSub').textContent = 'Surveille le sommeil et l’écart entre effort réel et prévu.';
-  } else {
-    sig.style.borderLeftColor = 'var(--accent)';
-    $('signalTitle').textContent = hAvg != null ? `État global stable (Hooper ${hAvg.toFixed(1)}/28)` : 'En attente d’historique';
-    $('signalSub').textContent = 'Continue de saisir à heure régulière pour calibrer ta baseline.';
-  }
-
-  $('kpis').innerHTML = `
-    <div class="kpi"><span class="kpi-label">Hooper moy.</span><strong class="kpi-value">${hAvg!=null?hAvg.toFixed(1)+'/28':'—'}</strong><span class="kpi-foot">${hooperPts.length} relevé(s)</span></div>
-    <div class="kpi"><span class="kpi-label">Séances</span><strong class="kpi-value">${aList.length}</strong><span class="kpi-foot">Après filtres</span></div>
-    <div class="kpi"><span class="kpi-label">Écart effort</span><strong class="kpi-value">${dAvg!=null?(dAvg>0?'+':'')+dAvg.toFixed(2):'—'}</strong><span class="kpi-foot">${diffItems.length} évaluée(s)</span></div>
-    <div class="kpi"><span class="kpi-label">Jours gêne</span><strong class="kpi-value">${genePts.length}</strong><span class="kpi-foot">Sur ${jList.length} relevé(s)</span></div>`;
-
-  // Synthèse
-  renderMetrics('hooperStats',[
-    {label:'Dernier',value:hLast?`${hLast.y}/28`:'—',note:hLast?fmtDate(hLast.x):''},
-    {label:'Moyenne',value:hAvg!=null?hAvg.toFixed(1)+'/28':'—'},
-    {label:'Relevés',value:String(hooperPts.length)}
-  ]);
-  renderLineChart('cHooper',[
-    {color:'var(--accent)',data:hooperPts},
-    {color:'var(--warn)',dash:'5 4',noDots:true,width:2.1,data:movingAvg(hooperPts,7)}
-  ],{yMin:4,yMax:28,bands:[
-    {from:4,to:12.5,color:'#1f9d55',opacity:.12},
-    {from:12.5,to:18.5,color:'#c78325',opacity:.12},
-    {from:18.5,to:28,color:'#bf5353',opacity:.12}
-  ]});
-
-  const lateCoffee = new Set(jList.filter(x=>(x.cafe_heures||[]).some(h=>parseInt(String(h).slice(0,2),10)>=14)).map(x=>x.date));
-  const slLate = avg(jList.filter(x=>lateCoffee.has(x.date)).map(x=>Number(x.hooper?.sommeil)).filter(Number.isFinite));
-  const slNorm = avg(jList.filter(x=>!lateCoffee.has(x.date)).map(x=>Number(x.hooper?.sommeil)).filter(Number.isFinite));
-  const gelsActs = aList.filter(x=>Number(x.gels_nb||0)>=2&&x.diff_moyenne!=null);
-  const dogActs = aList.filter(x=>x.chien&&x.chien!=='non'&&x.diff_moyenne!=null);
-  const tapAvg = avg(jList.map(x=>x.tapping?.appuis??x.tapping_10s).map(Number).filter(Number.isFinite));
-  const fmt = (v,s='') => v==null?'—':v.toFixed(1)+s;
-  $('corrTable').innerHTML = [
-    ['Sommeil Hooper · café ≥ 14 h', fmt(slLate,'/7')],
-    ['Sommeil Hooper · sans café tardif', fmt(slNorm,'/7')],
-    ['Effort moy. · ≥ 2 gels', `${fmt(avg(gelsActs.map(x=>Number(x.diff_moyenne))),'/5')} (${gelsActs.length})`],
-    ['Effort moy. · avec chien', `${fmt(avg(dogActs.map(x=>Number(x.diff_moyenne))),'/5')} (${dogActs.length})`],
-    ['Tapping 10 s moy.', tapAvg!=null?`${Math.round(tapAvg)} appuis`:'—']
-  ].map(([l,v])=>`<div class="insight-row"><span class="insight-label">${l}</span><strong class="insight-value">${v}</strong></div>`).join('');
-
-  // Tests & A/B Stroop
+  const portPts = jList.map(x=>({ x:x.date, y:totalPortions(x) })).filter(p=>p.y!=null);
+  const waterPts = jList.map(x=>({ x:x.date, y:x.counters?.eau_litres==null?null:Number(x.counters.eau_litres) })).filter(p=>p.y!=null);
+  const reactPts = jList.map(x=>({ x:x.date, y:toPosNum(x.reaction?.temps_median_ms ?? x.reaction_ms) })).filter(p=>p.y!=null);
   const st = collectStroop(jList);
   const pairedDates = [...st.classicMap.keys()].filter(d=>st.bandMap.has(d)).sort();
   const pairedDelta = median(pairedDates.map(d=>st.bandMap.get(d)-st.classicMap.get(d)));
-  $('abBadge').textContent = pairedDelta!=null ? `${pairedDelta>0?'+':''}${Math.round(pairedDelta)} ms` : 'en attente';
-  $('abBadge').className = 'pill ' + (pairedDelta==null ? '' : Math.abs(pairedDelta)>=30 ? 'estimate' : 'reference');
-  if(pairedDelta === null){
-    $('stroopCompare').innerHTML = `<div class="compare-title">Comparaison appariée (mêmes jours)</div><div class="compare-result">En attente de mesures communes</div><div class="compare-note">Classique : ${st.classic.length} · Bande btn : ${st.band.length}.</div>`;
-  } else {
-    const dir = pairedDelta>0?'plus lent':pairedDelta<0?'plus rapide':'identique';
-    $('stroopCompare').innerHTML = `<div class="compare-title">Comparaison appariée (mêmes jours)</div><div class="compare-result">Bande btn : ${pairedDelta>0?'+':''}${Math.round(pairedDelta)} ms (${dir})</div><div class="compare-note">Médiane de (bande btn − classique) sur ${pairedDates.length} jour(s) commun(s).</div>`;
+  return { jList, aList, hooperPts, diffItems, genePts, portPts, waterPts, reactPts, st, pairedDates, pairedDelta };
+}
+
+function openView(view){
+  currentView = view;
+  render();
+  scrollTo(0,0);
+}
+
+function render(){
+  const d = computeData();
+  const uniqueDays = new Set([...d.jList.map(x=>x.date), ...d.aList.map(x=>x.date)]);
+  $('rangeCount').textContent = `${uniqueDays.size} j · ${d.aList.length} sé.`;
+
+  const isHome = currentView === 'home';
+  $('view-home').classList.toggle('hidden', !isHome);
+  $('view-detail').classList.toggle('hidden', isHome);
+
+  if(isHome){
+    $('pageTitle').textContent = 'Analyse';
+    $('topRight').innerHTML = `<a class="back-btn" href="./index.html">← Hub</a>`;
+
+    const hAvg = avg(d.hooperPts.map(p=>p.y));
+    const hLast = d.hooperPts[d.hooperPts.length-1];
+    const dAvg = avg(d.diffItems.map(i=>i.diff));
+    const maxGene = d.genePts.length ? Math.max(...d.genePts.map(p=>p.y)) : 0;
+    const wAvg = avg(d.waterPts.map(p=>p.y));
+    const pAvg = avg(d.portPts.map(p=>p.y));
+
+    const sig = $('signalBox');
+    if(maxGene >= 5){
+      sig.style.borderLeftColor = 'var(--danger)';
+      $('signalTitle').textContent = `Alerte gêne (${maxGene}/10)`;
+      $('signalSub').textContent = 'Surveille la charge avant de forcer.';
+    } else if(hAvg != null && hAvg >= 19){
+      sig.style.borderLeftColor = 'var(--danger)';
+      $('signalTitle').textContent = `Fatigue marquée (Hooper ${hAvg.toFixed(1)})`;
+      $('signalSub').textContent = 'Pense à alléger les prochaines séances.';
+    } else if((hAvg != null && hAvg >= 13) || (dAvg != null && dAvg > 1)){
+      sig.style.borderLeftColor = 'var(--warn)';
+      $('signalTitle').textContent = 'Vigilance modérée';
+      $('signalSub').textContent = 'Un léger signal à suivre cette semaine.';
+    } else {
+      sig.style.borderLeftColor = 'var(--accent)';
+      $('signalTitle').textContent = hAvg != null ? 'État global stable' : 'Prêt pour tes données';
+      $('signalSub').textContent = 'Clique sur une carte pour voir le détail.';
+    }
+
+    const hDot = hAvg==null?'':hAvg<=12.5?'ok':hAvg<=18.5?'warn':'bad';
+    const eDot = dAvg==null?'':Math.abs(dAvg)<=1?'ok':dAvg>1?'bad':'warn';
+    const gDot = !d.genePts.length?'ok':maxGene<=2?'ok':maxGene<=4?'warn':'bad';
+    const tDot = d.pairedDelta==null?'':Math.abs(d.pairedDelta)>=30?'warn':'ok';
+    const nDot = wAvg==null?'':(wAvg>=1.5&&wAvg<=2.5)?'ok':'warn';
+
+    $('dashGrid').innerHTML = `
+      <button type="button" class="card wide" onclick="openView('hooper')">
+        <div class="card-top"><span class="card-label">Fraîcheur · Hooper</span><span class="dot-status ${hDot}"></span></div>
+        <div class="card-val">${hLast ? hLast.y + '<small style="font-size:14px;color:var(--muted)"> /28</small>' : '—'}</div>
+        ${sparkSvg(d.hooperPts,'var(--accent)')}
+        <div class="card-sub"><span>Moy. ${hAvg!=null?hAvg.toFixed(1):'—'} · ${d.hooperPts.length} rel.</span><span class="card-more">Détail ›</span></div>
+      </button>
+
+      <button type="button" class="card" onclick="openView('tests')">
+        <div class="card-top"><span class="card-label">Tests &amp; A/B</span><span class="dot-status ${tDot}"></span></div>
+        <div class="card-val">${d.pairedDelta!=null ? (d.pairedDelta>0?'+':'')+Math.round(d.pairedDelta)+'<small style="font-size:12px;color:var(--muted)"> ms</small>' : (d.st.classic.length ? Math.round(d.st.classic.at(-1).y)+'<small style="font-size:12px;color:var(--muted)"> ms</small>' : '—')}</div>
+        ${sparkSvg(d.st.classic,'var(--blue)')}
+        <div class="card-sub"><span>${d.pairedDates.length ? 'Écart A/B' : 'Stroop'}</span><span class="card-more">Détail ›</span></div>
+      </button>
+
+      <button type="button" class="card" onclick="openView('effort')">
+        <div class="card-top"><span class="card-label">Effort vs prévu</span><span class="dot-status ${eDot}"></span></div>
+        <div class="card-val">${dAvg!=null ? (dAvg>0?'+':'')+dAvg.toFixed(1) : '—'}</div>
+        <div class="card-sub"><span>${d.diffItems.length} séance(s)</span><span class="card-more">Détail ›</span></div>
+      </button>
+
+      <button type="button" class="card" onclick="openView('genes')">
+        <div class="card-top"><span class="card-label">Gênes actives</span><span class="dot-status ${gDot}"></span></div>
+        <div class="card-val">${d.genePts.length ? maxGene+'<small style="font-size:13px;color:var(--muted)"> /10</small>' : '0'}</div>
+        ${sparkSvg(d.genePts,'var(--danger)')}
+        <div class="card-sub"><span>${d.genePts.length} jour(s)</span><span class="card-more">Détail ›</span></div>
+      </button>
+
+      <button type="button" class="card" onclick="openView('nutrition')">
+        <div class="card-top"><span class="card-label">Nutrition &amp; eau</span><span class="dot-status ${nDot}"></span></div>
+        <div class="card-val">${wAvg!=null ? wAvg.toFixed(1)+'<small style="font-size:13px;color:var(--muted)"> L</small>' : '—'}</div>
+        ${sparkSvg(d.portPts,'var(--accent)')}
+        <div class="card-sub"><span>${pAvg!=null?pAvg.toFixed(1)+' port./j':'Portions —'}</span><span class="card-more">Détail ›</span></div>
+      </button>
+    `;
+    return;
   }
-  renderMeasureStats('stroopClassicStats', st.classic);
-  renderMeasureStats('stroopBandStats', st.band);
-  renderLineChart('cStroopClassic',[{color:'var(--blue)',data:st.classic}],{yMin:150,yMax:850,bands:[{from:350,to:650,color:'#3977bd',opacity:.10}]});
-  renderLineChart('cStroopBand',[{color:'var(--purple)',data:st.band}],{yMin:150,yMax:850});
 
-  const reactPts = jList.map(x=>({ x:x.date, y:toPosNum(x.reaction?.temps_median_ms ?? x.reaction_ms) })).filter(p=>p.y!=null);
-  renderMeasureStats('reactionStats', reactPts);
-  renderLineChart('cReaction',[{color:'var(--purple)',data:reactPts}],{yMin:100,yMax:500,bands:[{from:180,to:320,color:'#7957ad',opacity:.12}]});
+  // Vues détaillées
+  $('topRight').innerHTML = `<button type="button" class="back-btn" onclick="openView('home')">← Dashboard</button>`;
+  const box = $('view-detail');
 
-  // Charge & corps
-  renderMetrics('effortStats',[
-    {label:'Écart moy.',value:dAvg!=null?`${dAvg>0?'+':''}${dAvg.toFixed(2)}`:'—'},
-    {label:'Évaluées',value:String(diffItems.length)},
-    {label:'> +1',value:String(diffItems.filter(x=>x.diff>1).length)}
-  ]);
-  renderBarChart('cEffort', diffItems);
-
-  renderMetrics('genesStats',[
-    {label:'Max',value:genePts.length?`${maxGene}/10`:'—'},
-    {label:'Moy.',value:genePts.length?avg(genePts.map(p=>p.y)).toFixed(1)+'/10':'—'},
-    {label:'Jours',value:String(genePts.length)}
-  ]);
-  renderLineChart('cGenes',[{color:'var(--danger)',data:genePts}],{yMin:0,yMax:10,bands:[
-    {from:0,to:2.5,color:'#1f9d55',opacity:.10},
-    {from:2.5,to:4.5,color:'#c78325',opacity:.12},
-    {from:4.5,to:10,color:'#bf5353',opacity:.12}
-  ]});
-
-  const portPts = jList.map(x=>({ x:x.date, y:totalPortions(x) })).filter(p=>p.y!=null);
-  renderMetrics('portionsStats',[
-    {label:'Moy.',value:avg(portPts.map(p=>p.y))!=null?avg(portPts.map(p=>p.y)).toFixed(1):'—'},
-    {label:'Dernier',value:portPts.length?String(portPts[portPts.length-1].y):'—'},
-    {label:'Jours',value:String(portPts.length)}
-  ]);
-  renderLineChart('cPortions',[{color:'var(--accent)',data:portPts}],{yMin:0});
-
-  const waterPts = jList.map(x=>({ x:x.date, y:x.counters?.eau_litres==null?null:Number(x.counters.eau_litres) })).filter(p=>p.y!=null);
-  renderMetrics('waterStats',[
-    {label:'Moy.',value:avg(waterPts.map(p=>p.y))!=null?avg(waterPts.map(p=>p.y)).toFixed(1)+' L':'—'},
-    {label:'Dernier',value:waterPts.length?waterPts[waterPts.length-1].y.toFixed(1)+' L':'—'},
-    {label:'Jours',value:String(waterPts.length)}
-  ]);
-  renderLineChart('cWater',[{color:'var(--blue)',data:waterPts}],{yMin:0,yMax:4,bands:[{from:1.5,to:2.5,color:'#3977bd',opacity:.12}]});
+  if(currentView === 'hooper'){
+    $('pageTitle').textContent = 'Fraîcheur · Hooper';
+    const hAvg = avg(d.hooperPts.map(p=>p.y));
+    const hLast = d.hooperPts.at(-1);
+    box.innerHTML = `<section class="panel" style="margin-top:0">
+      <div class="panel-head"><div><h2>Indice de Hooper</h2><span class="subtext">Plus bas = plus frais.</span></div><span class="pill ok">4–12 / 13–18 / 19–28</span></div>
+      ${metricsHtml([
+        {label:'Dernier',value:hLast?`${hLast.y}/28`:'—'},
+        {label:'Moyenne',value:hAvg!=null?hAvg.toFixed(1)+'/28':'—'},
+        {label:'Relevés',value:String(d.hooperPts.length)}
+      ])}
+      ${lineChartHtml([
+        {color:'var(--accent)',data:d.hooperPts},
+        {color:'var(--warn)',dash:'5 4',noDots:true,width:2.1,data:movingAvg(d.hooperPts,7)}
+      ],{yMin:4,yMax:28,bands:[
+        {from:4,to:12.5,color:'#1f9d55',opacity:.12},
+        {from:12.5,to:18.5,color:'#c78325',opacity:.12},
+        {from:18.5,to:28,color:'#bf5353',opacity:.12}
+      ]})}
+      <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>Score</span><span><i class="dot" style="background:var(--warn)"></i>Moy. 7 j</span></div>
+    </section>`;
+  } else if(currentView === 'tests'){
+    $('pageTitle').textContent = 'Tests & A/B';
+    const comp = d.pairedDelta===null
+      ? `<div class="compare-result">En attente de jours communs</div><div class="compare-note">Classique : ${d.st.classic.length} · Bande btn : ${d.st.band.length}.</div>`
+      : `<div class="compare-result">Bande btn : ${d.pairedDelta>0?'+':''}${Math.round(d.pairedDelta)} ms</div><div class="compare-note">Médiane de (bande btn − classique) sur ${d.pairedDates.length} jour(s) avec les deux tests.</div>`;
+    box.innerHTML = `<section class="panel" style="margin-top:0">
+      <div class="panel-head"><div><h2>Comparaison Stroop (A/B)</h2><span class="subtext">Même échelle (150–850 ms) pour comparer à l’œil.</span></div><span class="pill ${d.pairedDelta==null?'':Math.abs(d.pairedDelta)>=30?'warn':'ok'}">${d.pairedDelta!=null?(d.pairedDelta>0?'+':'')+Math.round(d.pairedDelta)+' ms':'en attente'}</span></div>
+      <div class="compare-box"><div class="compare-title">Écart apparié (mêmes jours)</div>${comp}</div>
+      <div class="subpanel">
+        <div class="panel-head"><h3>Stroop classique</h3><span class="pill ok">350–650 ms</span></div>
+        ${metricsHtml([{label:'Dernier',value:d.st.classic.length?Math.round(d.st.classic.at(-1).y)+' ms':'—'},{label:'Moy.',value:avg(d.st.classic.map(p=>p.y))!=null?Math.round(avg(d.st.classic.map(p=>p.y)))+' ms':'—'},{label:'n',value:String(d.st.classic.length)}])}
+        ${lineChartHtml([{color:'var(--blue)',data:d.st.classic}],{yMin:150,yMax:850,bands:[{from:350,to:650,color:'#3977bd',opacity:.10}]})}
+      </div>
+      <div class="subpanel">
+        <div class="panel-head"><h3>Stroop « bande btn »</h3><span class="pill warn">À calibrer</span></div>
+        ${metricsHtml([{label:'Dernier',value:d.st.band.length?Math.round(d.st.band.at(-1).y)+' ms':'—'},{label:'Moy.',value:avg(d.st.band.map(p=>p.y))!=null?Math.round(avg(d.st.band.map(p=>p.y)))+' ms':'—'},{label:'n',value:String(d.st.band.length)}])}
+        ${lineChartHtml([{color:'var(--purple)',data:d.st.band}],{yMin:150,yMax:850})}
+      </div>
+      <div class="subpanel">
+        <div class="panel-head"><h3>Réaction tactile</h3><span class="pill ok">180–320 ms</span></div>
+        ${metricsHtml([{label:'Dernier',value:d.reactPts.length?Math.round(d.reactPts.at(-1).y)+' ms':'—'},{label:'Moy.',value:avg(d.reactPts.map(p=>p.y))!=null?Math.round(avg(d.reactPts.map(p=>p.y)))+' ms':'—'},{label:'n',value:String(d.reactPts.length)}])}
+        ${lineChartHtml([{color:'var(--purple)',data:d.reactPts}],{yMin:100,yMax:500,bands:[{from:180,to:320,color:'#7957ad',opacity:.12}]})}
+      </div>
+    </section>`;
+  } else if(currentView === 'effort'){
+    $('pageTitle').textContent = 'Effort vs prévu';
+    const dAvg = avg(d.diffItems.map(i=>i.diff));
+    box.innerHTML = `<section class="panel" style="margin-top:0">
+      <div class="panel-head"><div><h2>Réel − prévu</h2><span class="subtext">Positif = plus dur que prévu.</span></div><span class="pill ok">−1 à +1</span></div>
+      ${metricsHtml([{label:'Écart moy.',value:dAvg!=null?(dAvg>0?'+':'')+dAvg.toFixed(2):'—'},{label:'Évaluées',value:String(d.diffItems.length)},{label:'> +1',value:String(d.diffItems.filter(x=>x.diff>1).length)}])}
+      ${barDiffHtml(d.diffItems)}
+    </section>`;
+  } else if(currentView === 'genes'){
+    $('pageTitle').textContent = 'Gênes localisées';
+    const maxG = d.genePts.length ? Math.max(...d.genePts.map(p=>p.y)) : null;
+    box.innerHTML = `<section class="panel" style="margin-top:0">
+      <div class="panel-head"><div><h2>Intensité maximale / jour</h2></div><span class="pill ok">0–2 / 3–4 / ≥5</span></div>
+      ${metricsHtml([{label:'Max',value:maxG!=null?`${maxG}/10`:'—'},{label:'Moy.',value:d.genePts.length?avg(d.genePts.map(p=>p.y)).toFixed(1)+'/10':'—'},{label:'Jours',value:String(d.genePts.length)}])}
+      ${lineChartHtml([{color:'var(--danger)',data:d.genePts}],{yMin:0,yMax:10,bands:[
+        {from:0,to:2.5,color:'#1f9d55',opacity:.10},
+        {from:2.5,to:4.5,color:'#c78325',opacity:.12},
+        {from:4.5,to:10,color:'#bf5353',opacity:.12}
+      ]})}
+    </section>`;
+  } else if(currentView === 'nutrition'){
+    $('pageTitle').textContent = 'Nutrition & eau';
+    box.innerHTML = `<section class="panel" style="margin-top:0">
+      <div class="panel-head"><h2>Hydratation (L / jour)</h2><span class="pill warn">1,5–2,5 L</span></div>
+      ${metricsHtml([{label:'Moy.',value:avg(d.waterPts.map(p=>p.y))!=null?avg(d.waterPts.map(p=>p.y)).toFixed(1)+' L':'—'},{label:'Dernier',value:d.waterPts.length?d.waterPts.at(-1).y.toFixed(1)+' L':'—'},{label:'Jours',value:String(d.waterPts.length)}])}
+      ${lineChartHtml([{color:'var(--blue)',data:d.waterPts}],{yMin:0,yMax:4,bands:[{from:1.5,to:2.5,color:'#3977bd',opacity:.12}]})}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Portions / jour</h2><span class="pill">Tendance</span></div>
+      ${metricsHtml([{label:'Moy.',value:avg(d.portPts.map(p=>p.y))!=null?avg(d.portPts.map(p=>p.y)).toFixed(1):'—'},{label:'Dernier',value:d.portPts.length?String(d.portPts.at(-1).y):'—'},{label:'Jours',value:String(d.portPts.length)}])}
+      ${lineChartHtml([{color:'var(--accent)',data:d.portPts}],{yMin:0})}
+    </section>`;
+  }
 }
 
 document.querySelectorAll('#rangeBtns button').forEach(b=>{
   b.addEventListener('click',()=>{
     daysLimit = Number(b.dataset.days);
     document.querySelectorAll('#rangeBtns button').forEach(x=>x.classList.toggle('on',x===b));
-    render();
-  });
-});
-document.querySelectorAll('#viewTabs button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    activeTab = b.dataset.tab;
-    document.querySelectorAll('#viewTabs button').forEach(x=>x.classList.toggle('on',x===b));
-    ['overview','tests','body'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==activeTab));
     render();
   });
 });
