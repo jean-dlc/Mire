@@ -150,5 +150,16 @@ a.card:active{transform:scale(.99)}
       <span aria-hidden="true">→</span>
     </a>
   </main>
+<style>@view-transition{navigation:auto}
+.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+body{touch-action:pan-y pinch-zoom}</style>
+<script>
+{let d=null;
+addEventListener('touchstart',v=>{d=v.touches.length===1&&!v.target.closest('input,textarea,select,.overlay,.confirm-modal')?v.touches[0]:null},{passive:true});
+addEventListener('touchend',v=>{if(!d)return;const t=v.changedTouches[0],x=t.clientX-d.clientX,y=t.clientY-d.clientY;d=null;
+if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y)||document.querySelector('.overlay,.confirm-modal'))return;
+x>0?(()=>{})():(()=>{location.href='./journal.html'})()},{passive:true});}
+</script>
 </body>
 </html>

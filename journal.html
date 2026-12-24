@@ -88,6 +88,7 @@ body.edit .time-presets{display:flex}
 a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radius:16px;background:var(--s);color:var(--a);font-weight:700;text-decoration:none}
 .tests #nav,.tests #hero,.tests #data{display:none}
 @media(prefers-reduced-motion:no-preference){main.entre{animation:entre .3s ease}@keyframes entre{from{opacity:0;transform:translateY(10px)}}}
+.sept{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}.sept button{padding:0;min-width:0}
 </style>
 </head>
 <body>
@@ -381,6 +382,7 @@ function migrateEntry(raw,d){
   if(!merged.reaction && merged.reaction_ms!=null)merged.reaction={temps_median_ms:merged.reaction_ms,heure:null};
   if(!merged.tapping && merged.tapping_10s!=null)merged.tapping={appuis:merged.tapping_10s,heure:null};
   if(!merged.updated_at)merged.updated_at='1970-01-01T00:00:00.000Z';
+  if(!merged.mesures){merged.mesures={};for(const t of ['hooper','stroop','reaction','tapping'])if(merged[t]&&(t!=='hooper'||merged[t].total))merged.mesures[t]=[{...merged[t],date:d}]}
   return merged;
 }
 function openDay(d){
@@ -516,7 +518,7 @@ function clearTestTimers(){
 }
 function closeOverlay(){
   clearTestTimers();
-  T=R=P=cdNext=null;
+  T=R=P=H=cdNext=null;
   overlayMode=null;
   renderOverlay();
   render();
@@ -566,7 +568,7 @@ function answer(c){
   c==T.ink?T.rt.push(d):T.err++;
   if(++T.n<40)return trial();
   const r=T.rt.sort((a,b)=>a-b);
-  e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};
+  e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};mesure('stroop',e.stroop);
   save();
   closeOverlay();
 }
@@ -645,7 +647,7 @@ function reactUp(){
     clearTestTimers();
     const sorted=[...c.n].sort((a,b)=>a-b);
     const med=Math.round(sorted[2]);
-    e.reaction={temps_median_ms:med,heure:nowHM(),mode:'ancrage_fixe'};
+    e.reaction={temps_median_ms:med,heure:nowHM(),mode:'ancrage_fixe'};mesure('reaction',e.reaction);
     e.reaction_ms=med;
     save();
     closeOverlay();
@@ -668,7 +670,7 @@ function tap(){
     tapTimer=setTimeout(()=>{
       if(P!==c||c.gen!==testGen)return;
       c.done=true;
-      e.tapping={appuis:c.n,heure:nowHM()};
+      e.tapping={appuis:c.n,heure:nowHM()};mesure('tapping',e.tapping);
       e.tapping_10s=c.n;
       save();
       renderOverlay();
@@ -681,6 +683,13 @@ function tap(){
 function renderOverlay(){
   const root=$('overlayRoot');
   if(!overlayMode){root.innerHTML='';return}
+  if(overlayMode==='hooper'&&H){
+    const K=Object.keys(HOOPER),fin=H.i>=4,q=HOOPER[K[H.i]];
+    root.innerHTML=`<div class="overlay"><div class="overlay-box pop"><div class="row"><strong>Hooper ${fin?'':(H.i+1)+' / 4'}</strong><button type="button" class="sm" onclick="closeOverlay()">${fin?'Terminer':'Annuler'}</button></div>`
+    +(fin?`<div class="countdown">${H.v.total}<small> / 28</small></div><p class="overlay-sub">Enregistré à ${H.v.heure}</p>`
+    :`<h2>${q[0]}</h2>`+niveaux(q).map((t,i)=>`<button type="button" class="niv" onclick="choisit(${i+1})"><b>${i+1}</b> · ${t}</button>`).join(''))+'</div></div>';
+    return;
+  }
   if(overlayMode==='countdown'){
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
       <div class="row"><strong>${esc(cdNext?.label||'')}</strong><button type="button" class="sm" onclick="closeOverlay()">Annuler</button></div>
@@ -725,8 +734,32 @@ const label10=(k,v)=>{
   return `${v}/10 (repère ${near} : ${a?.[near]?.split(' — ')[0]||''})`;
 };
 let genesHtml='';
+const HOOPER={sommeil:['Qualité du sommeil (nuit passée)','bon','mauvais'],fatigue:['Fatigue','faible','élevée'],stress:['Stress','faible','élevé'],courbatures:['Courbatures','faibles','élevées']};
+let H=null;
+function mesure(type,v){const m=e.mesures||(e.mesures={});(m[type]||(m[type]=[])).push({...v,date:e.date,heure:v.heure||nowHM(),saisi_le:new Date().toISOString()})}
+function hooper(){clearTestTimers();H={i:0,v:{}};overlayMode='hooper';renderOverlay()}
+function choisit(n){const K=Object.keys(HOOPER);if(!H||H.i>=4)return;H.v[K[H.i]]=n;if(++H.i===4){H.v.total=K.reduce((a,k)=>a+H.v[k],0);H.v.heure=nowHM();e.hooper=H.v;mesure('hooper',H.v);save()}renderOverlay()}
+const niveaux=([,bas,haut])=>['Très très '+bas,'Très '+bas,'Plutôt '+bas,'Moyen','Plutôt '+haut,'Très '+haut,'Très très '+haut];
+function supprimeMesure(t,i){askDoubleConfirm('Supprimer ce résultat ?','Seule cette mesure sera effacée.',()=>{
+const a=e.mesures[t];a.splice(i,1);const d=a.at(-1);
+if(d)e[t]=d;else delete e[t];
+if(t==='reaction'){d?e.reaction_ms=d.temps_median_ms:delete e.reaction_ms}
+if(t==='tapping'){d?e.tapping_10s=d.appuis:delete e.tapping_10s}
+save();render()})}
+const TESTS=[
+['hooper','Indice de Hooper','4 questions, au réveil.','hooper',x=>`${x.total}/28 · sommeil ${x.sommeil}, fatigue ${x.fatigue}, stress ${x.stress}, courbatures ${x.courbatures}`],
+['stroop','Test de Stroop','40 essais. Touche la couleur de l’encre.','stroop',x=>`${x.temps_median_ms} ms, ${x.erreurs} erreur(s)`],
+['reaction','Temps de réaction','5 essais. Pose le doigt, attends le vert, lève.','react',x=>`${x.temps_median_ms} ms`],
+['tapping','Tapping 10 s','Appuie le plus vite possible.','tapping',x=>`${x.appuis} appuis`]];
+const INFO_HOOPER=`<details data-t="ih"><summary>ⓘ Comprendre et interpréter</summary><div class="i">${list([
+'Hooper et Mackinnon (1995) : sommeil, fatigue, stress et courbatures, chacun de 1 à 7, additionnés (4 à 28).',
+'<b>Plus le total est haut, moins tu es frais.</b> 1 = « très très bon ou faible », 7 = « très très mauvais ou élevé ».',
+'Pour graduer : 4 est ton jour ordinaire. Réserve 1 et 7 aux extrêmes, et juge chaque question séparément.',
+'Il n’y a pas de seuil officiel valable pour tous : compare-toi à ta moyenne, après une à deux semaines de saisies au réveil.',
+'Une hausse isolée dit peu. Plusieurs jours nettement au-dessus de ton habitude méritent d’alléger et de surveiller.'])}</div></details>`;
+const carte=([t,titre,aide,fn,fmt])=>`<section><h2>${titre}</h2><small>${aide}</small>${t==='hooper'?INFO_HOOPER:''}<div class="g"><button type="button" class="on" onclick="${fn}()">Start</button></div>${(e.mesures?.[t]||[]).map((x,i)=>`<div class="mgr-item"><span><small>${x.date} · ${x.heure||'–'}</small><br>${fmt(x)}</span><button type="button" class="sm danger" aria-label="Supprimer" onclick="supprimeMesure('${t}',${i})">×</button></div>`).join('')}</section>`;
 const notes=()=>{
-  const blocks=Object.entries(SCORES_10).map(([k,lbl])=>{
+  const blocks=Object.entries(SCORES_10).filter(([k])=>k!=='sommeil'&&k!=='fatigue').map(([k,lbl])=>{
     const cur=e.echelles?.[k];
     const btns=Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="${cur===n?'on':''}" onclick="score10('${k}',${n})">${n}</button>`).join('');
     const reps=Object.entries(ANCH_10[k]).map(([n,t])=>`<li><b>${n}</b> — ${t}</li>`).join('');
@@ -766,7 +799,7 @@ const notes=()=>{
   </section>`;
 
   genesHtml=genesSection;
-  return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`;
+  return blocks;
 };
 
 function renderHiddenSection(){
@@ -871,16 +904,9 @@ function render(){
     +'<section><div class="row"><h2>Soirée</h2><button type="button" class="sm" onclick="toggleMgr(\'soiree\')">Modifier</button></div>'+chips(SOIR,k=>e.soir?.includes(k),k=>`flip(e.soir||(e.soir=[]),'${k}')`)+renderSectionManager('soiree','Ajouter un élément de soirée')+'</section>'
     +'<section><div class="row"><h2>Émotions, 3 max</h2><button type="button" class="sm" onclick="toggleMgr(\'emotions\')">Modifier</button></div>'+chips({...MOTS},i=>e.mots?.includes(MOTS[i]),i=>`mot(${i})`)+renderSectionManager('emotions','Ajouter une émotion')+'</section>';
   }
-  if(step==2)h='<section><small>Une fois par jour, le soir. Le sommeil est celui de la nuit qui précède la date ; le reste porte sur la journée entière.</small></section>'+notes()+'<section><textarea rows="3" placeholder="Ce qui a compté aujourd’hui" onchange="e.note=this.value;save()">'+esc(e.note)+'</textarea></section>';
-  if(step==3){
-    const rVal=e.reaction?.temps_median_ms??e.reaction_ms,rHeure=e.reaction?.heure,rMode=e.reaction?.mode;
-    const tVal=e.tapping?.appuis??e.tapping_10s,tHeure=e.tapping?.heure;
-    h='<section><small>Décompte de 3 s + plein écran.</small></section>'
-    +'<section><div class="row"><h2>Test de Stroop</h2>'+(e.stroop?`<button type="button" class="sm danger" onclick="deleteTest(\'stroop\')">Supprimer</button>`:'')+'</div>'+(e.stroop?`<p>${e.stroop.temps_median_ms} ms, ${e.stroop.erreurs} erreur(s)${e.stroop.heure?' · '+e.stroop.heure:''}</p>`:'<small>40 essais. Touche la couleur de l’encre.</small>')+'<div class="g"><button type="button" onclick="stroop()">Start</button></div></section>'
-    +'<section><div class="row"><h2>Temps de réaction</h2>'+(rVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'reaction\')">Supprimer</button>`:'')+'</div>'+(rVal!=null?`<p>${rVal} ms${rMode==='ancrage_fixe'?' (point fixe)':''}${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Pose le doigt sur le point fixe, attends le vert, puis lève.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
-    +'<section><div class="row"><h2>Tapping 10 s</h2>'+(tVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'tapping\')">Supprimer</button>`:'')+'</div>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button type="button" onclick="tapping()">Start</button></div></section>';
-  }
-  if(step==2)h+='<a class="lien" href="./tests.html">⚡ Faire les tests du jour →</a>';
+  if(step==2)h='<section><small>Le soir : ces notes portent sur la journée entière.</small></section>'+notes()+'<section><textarea rows="3" placeholder="Ce qui a compté aujourd’hui" onchange="e.note=this.value;save()">'+esc(e.note)+'</textarea></section>';
+  if(step==3)h=TESTS.map(carte).join('');
+  if(step==2)h+='<a class="lien" href="./tests.html">⚡ Hooper et tests du jour →</a>';
   $('main').innerHTML=h;hero();
   $('perso').innerHTML=renderHiddenSection();
   for(const t of ouverts){const el=document.querySelector(`details[data-t="${t}"]`);if(el)el.open=true}
@@ -894,7 +920,7 @@ function hero(){
   const all=load(),plein=d=>all[d]&&resumeJour(all[d])!=='vide';
   const d=new Date();if(!plein(today()))d.setDate(d.getDate()-1);
   let n=0;while(plein(d.toLocaleDateString('sv'))){n++;d.setDate(d.getDate()-1)}
-  const pas=[['Repas',Object.values(e.meals).some(mealSummary)],['Journée',!!e.type_jour],['Bilan',Object.keys(e.echelles||{}).length>=6]];
+  const pas=[['Repas',Object.values(e.meals).some(mealSummary)],['Journée',!!e.type_jour],['Bilan',['energie','humeur','charge_mentale'].every(k=>e.echelles?.[k])]];
   $('hero').innerHTML=`<b>${n?'🔥 '+n+' jour'+(n>1?'s':'')+' de suite':'Nouvelle série à lancer'}</b><div class="pas">${pas.map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${t}</span>`).join('')}</div>`;
 }
 
@@ -911,6 +937,7 @@ function resumeJour(x){
   if(activeGenes)parts.push(`${activeGenes} gêne(s)`);
   const tests=[x.stroop&&'Stroop',(x.reaction||x.reaction_ms!=null)&&'Réac',(x.tapping||x.tapping_10s!=null)&&'Tap'].filter(Boolean);
   if(tests.length)parts.push(tests.join('+'));
+  if(x.hooper?.total)parts.push('Hooper '+x.hooper.total);
   if(x.note&&x.note.trim())parts.push('note');
   return parts.join(' · ')||'vide';
 }
@@ -935,7 +962,7 @@ function exp(fmt,allFlag=false){
   const tag=allFlag?'complet':m;
   if(fmt==='json')return download(`mire_${tag}.json`,JSON.stringify(rows,null,2),'application/json');
   if(fmt==='jsonl')return download(`mire_${tag}.jsonl`,rows.map(r=>JSON.stringify(r)).join('\n'),'application/jsonl');
-  const cols=['date','updated_at','type_jour','sieste','duree_sieste','note'];
+  const cols=['date','updated_at','type_jour','sieste','duree_sieste','note','hooper','mesures'];
   const csv=[cols.join(','),...rows.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');
   download(`mire_${tag}.csv`,csv,'text/csv;charset=utf-8');
 }
@@ -1002,5 +1029,17 @@ addEventListener('click',ev=>{if(bloque){ev.preventDefault();ev.stopPropagation(
 const b=document.createElement('button');b.type='button';b.className='edit-ui';b.textContent='✎ Personnaliser / supprimer';
 b.onclick=()=>{b.textContent=document.body.classList.toggle('edit')?'✓ Terminé':'✎ Personnaliser / supprimer'};document.body.append(b)}
 </script>
+<style>@view-transition{navigation:auto}
+.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+body{touch-action:pan-y pinch-zoom}</style>
+<script>
+{let d=null;
+addEventListener('touchstart',v=>{d=v.touches.length===1&&!v.target.closest('input,textarea,select,.overlay,.confirm-modal')?v.touches[0]:null},{passive:true});
+addEventListener('touchend',v=>{if(!d)return;const t=v.changedTouches[0],x=t.clientX-d.clientX,y=t.clientY-d.clientY;d=null;
+if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y)||document.querySelector('.overlay,.confirm-modal'))return;
+x>0?(()=>{const o=[4,0,1,2],i=o.indexOf(step);i>0?setStep(o[i-1]):location.href='./index.html'})():(()=>{const o=[4,0,1,2],i=o.indexOf(step);if(i<3)setStep(o[i+1])})()},{passive:true});}
+</script>
+<script>addEventListener('pageshow',v=>{if(v.persisted)openDay(e.date)})</script>
 </body>
 </html>

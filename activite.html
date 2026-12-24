@@ -311,7 +311,7 @@ function collect(){
   e.matos={sac:$('sac').value,batons:$('batons').value,ceinture:$('ceinture').value,flasques:Number($('flasquesNb').value),vetements:[...state.vetements]};
   for(const[f,k]of Object.entries(ECH))e[k]=state[f];
   e.mots=[...state.mots];e.flags=[...state.flags];
-  if(e.diff_attendue&&e.diff_moyenne)e.impression=e.diff_moyenne>e.diff_attendue?'plus_dur':e.diff_moyenne<e.diff_attendue?'moins_entamant':'conforme';
+  if(e.diff_attendue&&e.diff_moyenne&&e.impression!=='casse_pattes')e.impression=e.diff_moyenne>e.diff_attendue?'plus_dur':e.diff_moyenne<e.diff_attendue?'moins_entamant':'conforme';
   e.zones=[...$('zones').querySelectorAll('.zone-row')].map(r=>({label:r.querySelector('.z-lbl').value.trim(),in:r.querySelector('.z-in').value.trim(),out:r.querySelector('.z-out').value.trim()})).filter(z=>z.label||z.in||z.out);
   return e;
 }
@@ -436,6 +436,17 @@ addEventListener('touchstart',()=>bloque=Date.now()-defile<120,{passive:true,cap
 addEventListener('click',ev=>{if(bloque){ev.preventDefault();ev.stopPropagation();bloque=false}},true);
 const b=document.createElement('button');b.type='button';b.className='edit-ui';b.textContent='✎ Personnaliser / supprimer';
 b.onclick=()=>{b.textContent=document.body.classList.toggle('edit')?'✓ Terminé':'✎ Personnaliser / supprimer'};document.body.append(b)}
+</script>
+<style>@view-transition{navigation:auto}
+.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+body{touch-action:pan-y pinch-zoom}</style>
+<script>
+{let d=null;
+addEventListener('touchstart',v=>{d=v.touches.length===1&&!v.target.closest('input,textarea,select,.overlay,.confirm-modal')?v.touches[0]:null},{passive:true});
+addEventListener('touchend',v=>{if(!d)return;const t=v.changedTouches[0],x=t.clientX-d.clientX,y=t.clientY-d.clientY;d=null;
+if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y)||document.querySelector('.overlay,.confirm-modal'))return;
+x>0?(()=>{phase==='apres'?setPhase('avant'):location.href='./index.html'})():(()=>{if(phase==='avant')setPhase('apres')})()},{passive:true});}
 </script>
 </body>
 </html>
