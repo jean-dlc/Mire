@@ -8,6 +8,8 @@
 <link rel="icon" href="./logo/MIRE_logo.png" type="image/png">
 <link rel="apple-touch-icon" href="./logo/MIRE_logo.png">
 <title>Mire — Tests</title>
+
+<!-- === DÉBUT : CSS DE BASE & COMPOSANTS === -->
 <style>
 :root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff;--danger:#b84a4a}
 @media(prefers-color-scheme:dark){:root{--bg:#101a18;--s:#192522;--t:#e8f1ee;--m:#97aaa4;--l:#31433e;--a:#46c2a6;--on:#06231d;--danger:#e06c6c}}
@@ -69,6 +71,9 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 .confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
 .confirm-card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;max-width:400px;width:100%}
 </style>
+<!-- === FIN : CSS DE BASE & COMPOSANTS === -->
+
+<!-- === DÉBUT : CSS THÈME UI (#ui) === -->
 <style id="ui">
 body{padding:14px 16px calc(100px + env(safe-area-inset-bottom));background:radial-gradient(120% 30% at 50% 0,color-mix(in srgb,var(--a) 14%,transparent),transparent),var(--bg);background-attachment:fixed}
 section{border-radius:20px;padding:18px 16px;margin-top:16px;border:0;box-shadow:0 8px 24px -16px rgba(0,30,20,.35)}
@@ -91,8 +96,20 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
 @media(prefers-reduced-motion:no-preference){main.entre{animation:entre .3s ease}@keyframes entre{from{opacity:0;transform:translateY(10px)}}}
 .sept{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}.sept button{padding:0;min-width:0}
 </style>
+<!-- === FIN : CSS THÈME UI (#ui) === -->
+
+<!-- === DÉBUT : CSS OVERFLOW & TRANSITION SWIPE === -->
+<style>
+html,body{overflow-x:hidden}
+body{will-change:transform,opacity;touch-action:pan-y pinch-zoom}
+@view-transition{navigation:auto}
+.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+<!-- === FIN : CSS OVERFLOW & TRANSITION SWIPE === -->
 </head>
 <body class="tests">
+<!-- === DÉBUT : HEADER & NAVIGATION JOUR === -->
 <header>
   <div class="row">
     <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
@@ -105,11 +122,14 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
     <button type="button" class="sm" aria-label="Jour suivant" onclick="shiftDay(1)">›</button>
     <button type="button" class="sm" onclick="openDay(today())">Auj.</button>
   </div>
-   <a class="row" href="./index.html" style="text-decoration:none;color:var(--a);font-weight:600">← Hub</a>
+  <a class="row" href="./index.html" style="text-decoration:none;color:var(--a);font-weight:600">← Hub</a>
 </header>
 <small id="status"></small>
 <div id="hero"></div>
 <nav id="nav"></nav>
+<!-- === FIN : HEADER & NAVIGATION JOUR === -->
+
+<!-- === DÉBUT : CONTENU PRINCIPAL & EXPORTS === -->
 <main id="main"></main>
 <details id="data"><summary>Données & exports</summary><section>
 <div class="g">
@@ -129,7 +149,9 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
 </section></details>
 <div id="overlayRoot"></div>
 <div id="modalRoot"></div>
+<!-- === FIN : CONTENU PRINCIPAL & EXPORTS === -->
 
+<!-- === DÉBUT : SCRIPT PRINCIPAL TESTS === -->
 <script>
 const KEY='mire_v5',$=id=>document.getElementById(id);
 const MEALS={petit_dej:'Petit-déjeuner',dejeuner:'Déjeuner',diner:'Dîner',encas:'En-cas'};
@@ -401,7 +423,6 @@ function sport(f,v){e.sport=e.sport||{};e.sport[f]=v;save();render()}
 function mot(i){const v=MOTS[i],a=e.mots=e.mots||[];if(!a.includes(v)&&a.length>=3){$('status').textContent='3 émotions maximum';return}flip(a,v)}
 function flip(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save();render()}
 
-/* Boissons + heures pleines (cafés & alcool) */
 const HOUR_LOG_MAP={cafes:'cafe_heures',alcool_verres:'alcool_heures'};
 function count(k,d){
   const cur=Math.max(0,(e.counters[k]||0)+d);
@@ -439,7 +460,6 @@ function setAllDrinkHours(logKey,hour){
   save();render();
 }
 
-/* Gênes / douleurs localisées + relance J+1 */
 function upsertCatalogue(zone,intensite){
   const clean=net(zone);if(!clean)return;
   const idx=U.genes_catalogue.findIndex(x=>x.zone.toLowerCase()===clean.toLowerCase());
@@ -545,6 +565,7 @@ function startCountdown(mode,onDone,labelOverride=''){
   },1000);
 }
 
+/* === DÉBUT : TEST DE STROOP (CLASSIQUE & BANDE_BTN) === */
 function startStroop(variante){
   const v=variante==='bande_btn'?'bande_btn':'classique';
   startCountdown('stroop',gen=>{
@@ -578,88 +599,138 @@ function answer(c){
   save();
   closeOverlay();
 }
+/* === FIN : TEST DE STROOP === */
 
-/* Test de réaction par décollage sur point fixe (tolérance 18 px avant signal vert) */
-const ANCHOR_TOLERANCE_PX=18;
-function react(){
-  startCountdown('react',gen=>{
-    if(gen!==testGen)return;
-    R={n:[],phase:'anchor',anchorX:0,anchorY:0,goAt:0,early:false,gen};
-    overlayMode='react';
+/* === DÉBUT : TEST DE RÉACTION (POINT FIXE + PÉNALITÉ ANTICIPATION) === */
+const ANCHOR_TOLERANCE_PX = 18;
+const REACT_DELAY_MIN_MS = 1500;
+const REACT_DELAY_JITTER_MS = 4000; // 1.5 s à 5.5 s
+const REACT_WARMUP_TRIALS = 2;
+const REACT_MEASURED_TRIALS = 15;
+
+function react() {
+  startCountdown('react', gen => {
+    if (gen !== testGen) return;
+    R = {
+      warmup: [],
+      n: [],
+      anticipations: 0,
+      warmupAnticipations: 0,
+      phase: 'anchor',
+      anchorX: 0,
+      anchorY: 0,
+      goAt: 0,
+      early: false,
+      gen
+    };
+    overlayMode = 'react';
     renderOverlay();
   });
 }
-function armReactionWait(c){
+
+function recordReactionEarly(c) {
   clearTimeout(waitTimer);
-  if(R!==c||c.gen!==testGen)return;
-  c.phase='wait';
-  c.goAt=0;
-  c.early=false;
+  const isWarmup = c.warmup.length < REACT_WARMUP_TRIALS;
+  c.anticipations = (c.anticipations || 0) + 1;
+  if (isWarmup) c.warmupAnticipations = (c.warmupAnticipations || 0) + 1;
+  c.phase = 'early';
+  c.early = true;
   renderOverlay();
-  waitTimer=setTimeout(()=>{
-    if(R!==c||c.gen!==testGen||c.phase!=='wait')return;
-    c.phase='go';
-    c.goAt=performance.now();
-    renderOverlay();
-  },1500+Math.random()*2500);
+  waitTimer = setTimeout(() => {
+    if (R === c && c.gen === testGen && c.phase === 'early') {
+      c.phase = 'anchor';
+      renderOverlay();
+    }
+  }, 750);
 }
-function reactDown(ev){
-  const c=R;
-  if(!c||c.gen!==testGen)return;
-  if(c.phase==='anchor'||c.phase==='early'){
-    try{ev.currentTarget?.setPointerCapture?.(ev.pointerId)}catch{}
-    c.anchorX=ev.clientX;
-    c.anchorY=ev.clientY;
+
+function armReactionWait(c) {
+  clearTimeout(waitTimer);
+  if (R !== c || c.gen !== testGen) return;
+  c.phase = 'wait';
+  c.goAt = 0;
+  c.early = false;
+  renderOverlay();
+  const delay = REACT_DELAY_MIN_MS + Math.random() * REACT_DELAY_JITTER_MS;
+  waitTimer = setTimeout(() => {
+    if (R !== c || c.gen !== testGen || c.phase !== 'wait') return;
+    c.phase = 'go';
+    c.goAt = performance.now();
+    renderOverlay();
+  }, delay);
+}
+
+function reactDown(ev) {
+  const c = R;
+  if (!c || c.gen !== testGen) return;
+  if (c.phase === 'anchor' || c.phase === 'early') {
+    try { ev.currentTarget?.setPointerCapture?.(ev.pointerId); } catch {}
+    c.anchorX = ev.clientX;
+    c.anchorY = ev.clientY;
     armReactionWait(c);
   }
 }
-function reactMove(ev){
-  const c=R;
-  if(!c||c.gen!==testGen||c.phase!=='wait')return;
-  const dx=ev.clientX-c.anchorX,dy=ev.clientY-c.anchorY;
-  if(Math.hypot(dx,dy)>ANCHOR_TOLERANCE_PX){
-    clearTimeout(waitTimer);
-    c.phase='early';
-    c.early=true;
-    renderOverlay();
-    waitTimer=setTimeout(()=>{
-      if(R===c&&c.gen===testGen&&c.phase==='early'){c.phase='anchor';renderOverlay()}
-    },750);
+
+function reactMove(ev) {
+  const c = R;
+  if (!c || c.gen !== testGen || c.phase !== 'wait') return;
+  const dx = ev.clientX - c.anchorX, dy = ev.clientY - c.anchorY;
+  if (Math.hypot(dx, dy) > ANCHOR_TOLERANCE_PX) {
+    recordReactionEarly(c);
   }
 }
-function reactUp(){
-  const c=R;
-  if(!c||c.gen!==testGen)return;
-  if(c.phase==='wait'){
-    clearTimeout(waitTimer);
-    c.phase='early';
-    c.early=true;
-    renderOverlay();
-    waitTimer=setTimeout(()=>{
-      if(R===c&&c.gen===testGen&&c.phase==='early'){c.phase='anchor';renderOverlay()}
-    },750);
+
+function reactUp() {
+  const c = R;
+  if (!c || c.gen !== testGen) return;
+  if (c.phase === 'wait') {
+    recordReactionEarly(c);
     return;
   }
-  if(c.phase==='go'&&c.goAt){
-    const rt=performance.now()-c.goAt;
-    c.goAt=0;
-    c.early=false;
-    c.n.push(rt);
-    if(c.n.length<5){
-      c.phase='anchor';
+  if (c.phase === 'go' && c.goAt) {
+    const rt = Math.round(performance.now() - c.goAt);
+    c.goAt = 0;
+    c.early = false;
+
+    if (c.warmup.length < REACT_WARMUP_TRIALS) {
+      c.warmup.push(rt);
+      c.phase = 'anchor';
       renderOverlay();
       return;
     }
+
+    c.n.push(rt);
+    if (c.n.length < REACT_MEASURED_TRIALS) {
+      c.phase = 'anchor';
+      renderOverlay();
+      return;
+    }
+
     clearTestTimers();
-    const sorted=[...c.n].sort((a,b)=>a-b);
-    const med=Math.round(sorted[2]);
-    e.reaction={temps_median_ms:med,heure:nowHM(),mode:'ancrage_fixe'};mesure('reaction',e.reaction);
-    e.reaction_ms=med;
+    const sorted = [...c.n].sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length / 2)]; // 8e valeur sur 15
+    const erreurs = c.anticipations || 0;
+    e.reaction = {
+      temps_median_ms: med,
+      n_essais: REACT_MEASURED_TRIALS,
+      echauffement_essais: REACT_WARMUP_TRIALS,
+      echauffement_ms: c.warmup,
+      anticipations: erreurs,
+      anticipations_echauffement: c.warmupAnticipations || 0,
+      erreurs,
+      heure: nowHM(),
+      mode: 'ancrage_fixe'
+    };
+    mesure('reaction', e.reaction);
+    e.reaction_ms = med;
     save();
     closeOverlay();
   }
 }
+/* === FIN : TEST DE RÉACTION === */
 
+
+/* === DÉBUT : TEST DE TAPPING 10 S === */
 function tapping(){
   startCountdown('tapping',gen=>{
     if(gen!==testGen)return;
@@ -685,6 +756,7 @@ function tap(){
   c.n++;
   renderOverlay();
 }
+/* === FIN : TEST DE TAPPING 10 S === */
 
 function renderOverlay(){
   const root=$('overlayRoot');
@@ -710,14 +782,18 @@ function renderOverlay(){
       <div class="stroop-word" style="color:${COL[T.ink]}">${T.word}</div>
       <div class="stroop-grid">${Object.keys(COL).map(c=>`<button type="button" class="${isBand?'bande':''}" style="--band:${COL[c]}" onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
     </div></div>`;
-  }else if(overlayMode==='react'&&R){
+    }else if(overlayMode==='react'&&R){
+    const inWarmup=R.warmup.length<REACT_WARMUP_TRIALS;
+    const stepLabel=inWarmup
+      ?`Échauffement ${R.warmup.length+1} / ${REACT_WARMUP_TRIALS} (non compté)`
+      :`Essai ${R.n.length+1} / ${REACT_MEASURED_TRIALS}`;
     let bg='var(--s)',fg='var(--t)',title='POSE LE DOIGT',sub='Maintiens appuyé sur le point fixe';
     if(R.phase==='wait'){title='GARDE APPUYÉ…';sub='Attends le vert sans lever le doigt'}
     else if(R.phase==='go'){bg='#1f9d55';fg='#fff';title='LÈVE !';sub='Décolle ton doigt immédiatement'}
-    else if(R.phase==='early'){bg='#7c2d12';fg='#fff';title='Trop tôt…';sub='Attends le vert avant de lever'}
+    else if(R.phase==='early'){bg='#7c2d12';fg='#fff';title='Trop tôt…';sub='Essai non validé — attends le vert'}
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
       <div class="row"><strong>Réaction (point fixe)</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
-      <p class="overlay-sub">Essai ${R.n.length+1} / 5</p>
+      <p class="overlay-sub">${esc(stepLabel)} · Anticipations : ${R.anticipations||0}</p>
       <button type="button" class="big-pad" style="background:${bg};color:${fg}" onpointerdown="reactDown(event)" onpointermove="reactMove(event)" onpointerup="reactUp()" onpointercancel="reactUp()">
         <span class="anchor-dot">${esc(title)}</span>
         <span style="font-size:14px;font-weight:500;opacity:.92">${esc(sub)}</span>
@@ -747,17 +823,31 @@ function mesure(type,v){const m=e.mesures||(e.mesures={});(m[type]||(m[type]=[])
 function hooper(){clearTestTimers();H={i:0,v:{}};overlayMode='hooper';renderOverlay()}
 function choisit(n){const K=Object.keys(HOOPER);if(!H||H.i>=4)return;H.v[K[H.i]]=n;if(++H.i===4){H.v.total=K.reduce((a,k)=>a+H.v[k],0);H.v.heure=nowHM();e.hooper=H.v;mesure('hooper',H.v);save()}renderOverlay()}
 const niveaux=([,bas,haut])=>['Très très '+bas,'Très '+bas,'Plutôt '+bas,'Moyen','Plutôt '+haut,'Très '+haut,'Très très '+haut];
-function supprimeMesure(t,i){askDoubleConfirm('Supprimer ce résultat ?','Seule cette mesure sera effacée.',()=>{
-const a=e.mesures[t];a.splice(i,1);const d=a.at(-1);
-if(d)e[t]=d;else delete e[t];
-if(t==='reaction'){d?e.reaction_ms=d.temps_median_ms:delete e.reaction_ms}
-if(t==='tapping'){d?e.tapping_10s=d.appuis:delete e.tapping_10s}
-save();render()})}
+
+/* === DÉBUT : SUPPRESSION MESURE & CARTE TEST (BOUTON EN BAS SI FAIT AUJOURD'HUI) === */
+function supprimeMesure(t,i){
+  askDoubleConfirm('Supprimer ce résultat ?','Seule cette mesure sera effacée.',()=>{
+    const a=e.mesures?.[t];
+    if(!Array.isArray(a)||!a.length){
+      delete e[t];
+      if(t==='reaction')delete e.reaction_ms;
+      if(t==='tapping')delete e.tapping_10s;
+      save();render();return;
+    }
+    a.splice(i,1);
+    const d=a.at(-1);
+    if(d)e[t]=d;else delete e[t];
+    if(t==='reaction'){d?e.reaction_ms=d.temps_median_ms:delete e.reaction_ms}
+    if(t==='tapping'){d?e.tapping_10s=d.appuis:delete e.tapping_10s}
+    save();render();
+  });
+}
+
 const fmtStroop=x=>`${x.temps_median_ms} ms, ${x.erreurs} erreur(s)${x.variante==='bande_btn'?' · bande btn':' · classique'}`;
 const TESTS=[
 ['hooper','Indice de Hooper','4 questions, au réveil.','hooper',x=>`${x.total}/28 · sommeil ${x.sommeil}, fatigue ${x.fatigue}, stress ${x.stress}, courbatures ${x.courbatures}`],
 ['stroop','Test de Stroop','40 essais. Touche la couleur de l’encre.','stroop',fmtStroop],
-['reaction','Temps de réaction','5 essais. Pose le doigt, attends le vert, lève.','react',x=>`${x.temps_median_ms} ms`],
+['reaction','Temps de réaction','2 échauffements + 15 essais. Pose le doigt, attends le vert, lève.','react',x=>`${x.temps_median_ms} ms · ${x.anticipations??x.erreurs??0} anticipation(s)`],
 ['tapping','Tapping 10 s','Appuie le plus vite possible.','tapping',x=>`${x.appuis} appuis`]];
 const INFO_HOOPER=`<details data-t="ih"><summary>ⓘ Comprendre et interpréter</summary><div class="i">${list([
 'Hooper et Mackinnon (1995) : sommeil, fatigue, stress et courbatures, chacun de 1 à 7, additionnés (4 à 28).',
@@ -765,12 +855,27 @@ const INFO_HOOPER=`<details data-t="ih"><summary>ⓘ Comprendre et interpréter<
 'Pour graduer : 4 est ton jour ordinaire. Réserve 1 et 7 aux extrêmes, et juge chaque question séparément.',
 'Il n’y a pas de seuil officiel valable pour tous : compare-toi à ta moyenne, après une à deux semaines de saisies au réveil.',
 'Une hausse isolée dit peu. Plusieurs jours nettement au-dessus de ton habitude méritent d’alléger et de surveiller.'])}</div></details>`;
+
+const sameDay=x=>Boolean(x&&(x.date===e.date||String(x.date||'').slice(0,10)===e.date));
 const carte=([t,titre,aide,fn,fmt])=>{
+  const rawItems=e.mesures?.[t]||[];
+  const fallback=!rawItems.length&&e[t]&&(t!=='hooper'||e[t].total)
+    ?[{...e[t],date:e.date,_fallback:true}]
+    :[];
+  const items=rawItems.length?rawItems:fallback;
+  const doneToday=items.some(sameDay);
   const btns=t==='stroop'
-    ? `<button type="button" class="on" onclick="stroop()">Start</button><button type="button" onclick="stroopBande()">Start (bande btn)</button>`
-    : `<button type="button" class="on" onclick="${fn}()">Start</button>`;
-  return `<section><h2>${titre}</h2><small>${aide}</small>${t==='hooper'?INFO_HOOPER:''}<div class="g">${btns}</div>${(e.mesures?.[t]||[]).map((x,i)=>`<div class="mgr-item"><span><small>${x.date} · ${x.heure||'–'}</small><br>${fmt(x)}</span><button type="button" class="sm danger" aria-label="Supprimer" onclick="supprimeMesure('${t}',${i})">×</button></div>`).join('')}</section>`;
+    ?`<button type="button" class="on" onclick="stroop()">Start</button><button type="button" onclick="stroopBande()">Start (bande btn)</button>`
+    :`<button type="button" class="on" onclick="${fn}()">Start</button>`;
+  const listHtml=items.map((x,i)=>
+    `<div class="mgr-item"><span><small>${esc(x.date||e.date)} · ${esc(x.heure||'–')}</small><br>${fmt(x)}</span><button type="button" class="sm danger" aria-label="Supprimer" onclick="supprimeMesure('${t}',${x._fallback?-1:i})">×</button></div>`
+  ).join('');
+  const statusTag=doneToday?' <span class="meal-pill ok">fait aujourd’hui</span>':'';
+  const btnBlock=`<div class="g">${btns}</div>`;
+  return `<section><div class="row"><h2>${titre}</h2>${statusTag}</div><small>${aide}</small>${t==='hooper'?INFO_HOOPER:''}${doneToday?listHtml+btnBlock:btnBlock+listHtml}</section>`;
 };
+/* === FIN : SUPPRESSION MESURE & CARTE TEST === */
+
 const notes=()=>{
   const blocks=Object.entries(SCORES_10).filter(([k])=>k!=='sommeil'&&k!=='fatigue').map(([k,lbl])=>{
     const cur=e.echelles?.[k];
@@ -778,48 +883,18 @@ const notes=()=>{
     const reps=Object.entries(ANCH_10[k]).map(([n,t])=>`<li><b>${n}</b> — ${t}</li>`).join('');
     return `<section><h2>${lbl} <small>(1–10)</small></h2><div class="g10">${btns}</div><div class="def-box">${cur?esc(label10(k,cur)):'Ressenti sur 1–10'}</div><details data-t="rep_${k}"><summary>ⓘ Repères</summary><ul class="rep-col">${reps}</ul></details></section>`;
   }).join('');
-  const cCur=e.echelles?.courbatures;
-  const cBtns=Object.entries(DEF_COURBATURES).map(([n,txt])=>`<button type="button" class="niv ${cCur==n?'on':''}" onclick="score5('courbatures',${n})"><b>${n}/5</b> — ${txt}</button>`).join('');
-
   const carry=prevDayGenes();
   const carryHtml=carry.length?`<div class="carry-box"><small><b>Gêne(s) active(s) la veille — toujours là ?</b></small>${carry.map(g=>`<div class="mgr-item"><span><b>${esc(g.zone)}</b> <small>(${g.intensite}/10)</small></span><div class="row"><button type="button" class="sm on" onclick="carryGene('${g.id}',true)">Oui</button><button type="button" class="sm" onclick="carryGene('${g.id}',false)">Non</button></div></div>`).join('')}</div>`:'';
-
-  const genesList=(e.genes||[]).map(g=>`<div class="mgr-item">
-    <span><b>${esc(g.zone)}</b> <small>${g.active?'active':'terminée'}</small></span>
-    <div class="row">
-      <select aria-label="Intensité" onchange="setGeneIntensity('${g.id}',this.value)" style="min-height:34px;padding:4px 8px">
-        ${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${g.intensite==n?'selected':''}>${n}/10</option>`).join('')}
-      </select>
-      <button type="button" class="sm ${g.active?'on':''}" onclick="toggleGeneActive('${g.id}')">${g.active?'Active':'Réactiver'}</button>
-      <button type="button" class="sm danger" onclick="removeGene('${g.id}')">×</button>
-    </div>
-  </div>`).join('');
-
+  const genesList=(e.genes||[]).map(g=>`<div class="mgr-item"><span><b>${esc(g.zone)}</b> <small>${g.active?'active':'terminée'}</small></span><div class="row"><select aria-label="Intensité" onchange="setGeneIntensity('${g.id}',this.value)" style="min-height:34px;padding:4px 8px">${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${g.intensite==n?'selected':''}>${n}/10</option>`).join('')}</select><button type="button" class="sm ${g.active?'on':''}" onclick="toggleGeneActive('${g.id}')">${g.active?'Active':'Réactiver'}</button><button type="button" class="sm danger" onclick="removeGene('${g.id}')">×</button></div></div>`).join('');
   const catPicks=(U.genes_catalogue||[]).slice(0,8).map(c=>`<button type="button" class="sm" onclick="addGene('${esc(c.zone)}',${c.intensite})">+ ${esc(c.zone)} (${c.intensite}/10)</button>`).join('');
-
-  const genesSection=`<section>
-    <h2>Gênes / douleurs localisées <small>(1–10)</small></h2>
-    ${carryHtml}
-    <div class="g">
-      <input id="gene_zone" type="text" placeholder="ex. voûte plantaire gauche, trapèze" maxlength="50" style="flex:2;min-width:180px;margin-top:0">
-      <select id="gene_lvl" aria-label="Intensité" style="width:90px">
-        ${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===2?'selected':''}>${n}/10</option>`).join('')}
-      </select>
-      <button type="button" onclick="addGene($('gene_zone').value,$('gene_lvl').value)">Ajouter</button>
-    </div>
-    ${catPicks?`<div class="g"><small style="width:100%">Repiocher un historique :</small>${catPicks}</div>`:''}
-    <div style="margin-top:8px">${genesList||'<small>Aucune gêne notée aujourd’hui.</small>'}</div>
-  </section>`;
-
-  genesHtml=genesSection;
+  genesHtml=`<section><h2>Gênes / douleurs localisées <small>(1–10)</small></h2>${carryHtml}<div class="g"><input id="gene_zone" type="text" placeholder="ex. voûte plantaire gauche, trapèze" maxlength="50" style="flex:2;min-width:180px;margin-top:0"><select id="gene_lvl" aria-label="Intensité" style="width:90px">${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===2?'selected':''}>${n}/10</option>`).join('')}</select><button type="button" onclick="addGene($('gene_zone').value,$('gene_lvl').value)">Ajouter</button></div>${catPicks?`<div class="g"><small style="width:100%">Repiocher un historique :</small>${catPicks}</div>`:''}<div style="margin-top:8px">${genesList||'<small>Aucune gêne notée aujourd’hui.</small>'}</div></section>`;
   return blocks;
 };
 
 function renderHiddenSection(){
   const labels={petit_dej:'Petit-déjeuner',encas:'En-cas',desserts:'Desserts',boissons:'Boissons',plats:'Plats types',types_jour:'Types de journée',siestes:'Sieste',durees_sieste:'Durée sieste',activites:'Activités',soiree:'Soirée',emotions:'Émotions'};
   const rows=CAT_KEYS.flatMap(k=>(U.hidden[k]||[]).map(item=>`<div class="mgr-item"><span><small>${labels[k]} :</small> ${esc(item)}</span><button type="button" class="sm" onclick="restoreItem('${k}','${esc(item)}')">Restaurer</button></div>`));
-  if(!rows.length)return '';
-  return `<div class="hidden-list"><small>Éléments masqués (récupérables)</small>${rows.join('')}</div>`;
+  return rows.length?`<div class="hidden-list"><small>Éléments masqués (récupérables)</small>${rows.join('')}</div>`:'';
 }
 
 const PRESET_HOURS=logKey=>logKey==='alcool_verres'?[18,19,20,21,22]:[8,10,12,14,16];
@@ -827,20 +902,8 @@ function renderDrinkHours(logKey,prefix){
   const times=e[logKey]||[];
   if(!times.length)return '';
   const presets=PRESET_HOURS(logKey);
-  const bulkHtml=times.length>1
-    ? `<div class="row" style="margin-bottom:2px"><small>Tout caler :</small><div class="g" style="margin-top:0">${presets.map(h=>`<button type="button" class="time-btn" onclick="setAllDrinkHours('${logKey}',${h})">${String(h).padStart(2,'0')}h</button>`).join('')}</div></div>`
-    : '';
-  return `<div class="time-chips">${bulkHtml}${times.map((t,i)=>{
-    const h=/^\d{2}:\d{2}$/.test(t)?parseInt(t.slice(0,2),10):12;
-    const hLbl=String(h).padStart(2,'0')+' h';
-    return `<div class="time-pill">
-      <span>${prefix} #${i+1}</span>
-      <button type="button" class="time-btn" aria-label="Reculer d'une heure" onclick="stepDrinkHour('${logKey}',${i},-1)">−</button>
-      <b>${hLbl}</b>
-      <button type="button" class="time-btn" aria-label="Avancer d'une heure" onclick="stepDrinkHour('${logKey}',${i},1)">+</button>
-      <div class="time-presets">${presets.map(p=>`<button type="button" class="time-btn ${h===p?'on':''}" onclick="setDrinkHourDirect('${logKey}',${i},${p})">${String(p).padStart(2,'0')}h</button>`).join('')}</div>
-    </div>`;
-  }).join('')}</div>`;
+  const bulkHtml=times.length>1?`<div class="row" style="margin-bottom:2px"><small>Tout caler :</small><div class="g" style="margin-top:0">${presets.map(h=>`<button type="button" class="time-btn" onclick="setAllDrinkHours('${logKey}',${h})">${String(h).padStart(2,'0')}h</button>`).join('')}</div></div>`:'';
+  return `<div class="time-chips">${bulkHtml}${times.map((t,i)=>{const h=/^\d{2}:\d{2}$/.test(t)?parseInt(t.slice(0,2),10):12;return `<div class="time-pill"><span>${prefix} #${i+1}</span><button type="button" class="time-btn" aria-label="Reculer d'une heure" onclick="stepDrinkHour('${logKey}',${i},-1)">−</button><b>${String(h).padStart(2,'0')} h</b><button type="button" class="time-btn" aria-label="Avancer d'une heure" onclick="stepDrinkHour('${logKey}',${i},1)">+</button><div class="time-presets">${presets.map(p=>`<button type="button" class="time-btn ${h===p?'on':''}" onclick="setDrinkHourDirect('${logKey}',${i},${p})">${String(p).padStart(2,'0')}h</button>`).join('')}</div></div>`}).join('')}</div>`;
 }
 
 function mealSummary(x){
@@ -860,66 +923,7 @@ function render(){
   const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
   $('nav').innerHTML=[[4,'⚡<br>Au fil du jour'],[0,'🍽<br>Repas'],[1,'🌿<br>Journée'],[2,'★<br>Bilan']].map(([i,t])=>`<button type="button" class="${i==step?'on':''}" onclick="setStep(${i})">${t}</button>`).join('');
   let h='';
-  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`+(k==='cafes'?renderDrinkHours('cafe_heures','Café'):'')+(k==='alcool_verres'?renderDrinkHours('alcool_verres','Verre'):'')).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
-  if(step==4){notes();h=counters+'<section>'+'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button type="button" class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
-      +chips(SIESTE,k=>e.sieste==k,k=>`setf('sieste','${k}')`)
-      +renderSectionManager('siestes','Ajouter un moment de sieste')
-      +(e.sieste?'<small>Durée de la sieste</small>'+chips(DUREE,k=>e.duree_sieste==k,k=>`setf('duree_sieste','${k}')`):'')
-      +renderSectionManager('durees_sieste','Ajouter une durée (ex. 40 min)')+'</section>'+genesHtml}
-  if(step==0){
-    const toolbar=`<div class="row" style="margin-top:10px"><small>Tes repas</small><div class="row"><button type="button" class="sm" onclick="setAllMeals(true)">Tout déplier</button><button type="button" class="sm" onclick="setAllMeals(false)">Tout réduire</button></div></div>`;
-    h=toolbar+Object.entries(MEALS).map(([m,label])=>{
-      const x=e.meals[m]||{portions:{},items:[]};
-      const sum=mealSummary(x);
-      const isOpen=openMeals.has(m);
-      const mgrBtn=m==='petit_dej'
-        ? `<button type="button" class="sm" onclick="toggleMgr('petit_dej')">Modifier</button>`
-        : (m==='encas'
-          ? `<button type="button" class="sm" onclick="toggleMgr('encas')">Modifier</button>`
-          : (m==='dejeuner'||m==='diner'?`<button type="button" class="sm" onclick="toggleMgr('plats')">Modifier</button>`:''));
-      const dessertMgr=(m==='dejeuner'||m==='diner')?`<div class="row" style="margin-top:8px"><small>Dessert</small><button type="button" class="sm" onclick="toggleMgr('desserts')">Modifier</button></div>`:'';
-      const bodyHtml=m==='petit_dej'
-        ? chips(BF,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('petit_dej','Ajouter un item petit-déj',m)
-        : (m==='encas'
-          ? chips(ENCAS,k=>x.items.includes(k),k=>`flip(meal('${m}').items,'${k}')`) + renderSectionManager('encas','Ajouter un item en-cas',m)
-          : (m=='dejeuner'?DOSE:'')+'<small>Plat type, puis ajuste les portions</small>'+chips({...Object.keys(PLATS)},k=>false,k=>`plat('${m}',${k})`) + (m==='dejeuner'||m==='diner'?renderSectionManager('plats','Nom pour garder ces portions',m):'') + '<div class="p">'+Object.entries(PORTIONS).map(([p,[n,u]])=>`<button type="button" class="${x.portions[p]?'on':''}" onclick="portion('${m}','${p}')"><b>${x.portions[p]||0}${x.portions[p]==3?'+':''}</b>${n}<br>${u}</button>`).join('')+'</div>');
-      return `<section class="meal-card ${sum?'filled':''} ${isOpen?'open':''}">
-        <div class="meal-head">
-          <button type="button" class="meal-toggle" aria-expanded="${isOpen}" onclick="toggleMeal('${m}')">
-            <span>${isOpen?'▾':'▸'}</span>
-            <span>${label}</span>
-            <span class="meal-pill ${sum?'ok':''}">${sum?'rempli':'vide'}</span>
-          </button>
-          <div class="row">
-            ${isOpen?`${mgrBtn}<button type="button" class="sm" onclick="yesterday('${m}')">Comme hier</button><button type="button" class="sm danger" onclick="resetNutrition('${m}')">Reset</button>`:`<button type="button" class="sm" onclick="toggleMeal('${m}')">Ouvrir</button>`}
-          </div>
-        </div>
-        ${!isOpen && sum ? `<div class="meal-meta" style="margin-top:4px">${esc(sum)}</div>` : ''}
-        ${isOpen ? `<div class="meal-body">
-          ${chips(SIZES,k=>x.taille==k,k=>`setv('${m}','taille','${k}')`)}
-          ${bodyHtml}
-          ${(m=='dejeuner'||m=='diner')?dessertMgr+chips(DESSERT,k=>x.dessert?.includes(k),k=>`flip(meal('${m}').dessert||(meal('${m}').dessert=[]),'${k}')`)+renderSectionManager('desserts','Ajouter un dessert',m):''}
-          ${(m=='dejeuner'||m=='diner')?chips(CTX,k=>x.cadre==k,k=>`setv('${m}','cadre','${k}')`):''}
-          <input type="text" placeholder="Le plat en quelques mots" value="${esc(x.texte)}" onchange="meal('${m}').texte=this.value;save()">
-        </div>` : ''}
-      </section>`;
-    }).join('');
-  }
-  if(step==1){
-    const sp=e.sport||{};
-    h='<section>'
-      +'<div class="row"><h2>Type de journée</h2><button type="button" class="sm" onclick="toggleMgr(\'types_jour\')">Modifier</button></div>'
-      +chips(TYPE_JOUR,k=>e.type_jour==k,k=>`setf('type_jour','${k}')`)
-      +renderSectionManager('types_jour','Ajouter un type de journée')
-      +'</section>'
-    +'<section><h2>Activité non enregistrée</h2>'+`<input type="text" placeholder="ex. volley entre amis" value="${esc(sp.nom)}" onchange="sport('nom',this.value)">`+chips(DUREE,k=>sp.duree_min==k,k=>`sport('duree_min','${k}')`)+'<small>Effort : 1 très facile, 5 dur, 10 maximal</small>'+chips(Object.fromEntries([1,2,3,4,5,6,7,8,9,10].map(i=>[i,i])),k=>sp.effort==k,k=>`sport('effort',${k})`)+'</section>'
-    +'<section><div class="row"><h2>Ce que tu as fait (journée)</h2><button type="button" class="sm" onclick="toggleMgr(\'activites\')">Modifier</button></div>'+chips(TAGS,k=>e.tags.includes(k),k=>`flip(e.tags,'${k}')`)+renderSectionManager('activites','Ajouter une activité')+'</section>'
-    +'<section><div class="row"><h2>Soirée</h2><button type="button" class="sm" onclick="toggleMgr(\'soiree\')">Modifier</button></div>'+chips(SOIR,k=>e.soir?.includes(k),k=>`flip(e.soir||(e.soir=[]),'${k}')`)+renderSectionManager('soiree','Ajouter un élément de soirée')+'</section>'
-    +'<section><div class="row"><h2>Émotions, 3 max</h2><button type="button" class="sm" onclick="toggleMgr(\'emotions\')">Modifier</button></div>'+chips({...MOTS},i=>e.mots?.includes(MOTS[i]),i=>`mot(${i})`)+renderSectionManager('emotions','Ajouter une émotion')+'</section>';
-  }
-  if(step==2)h='<section><small>Le soir : ces notes portent sur la journée entière.</small></section>'+notes()+'<section><textarea rows="3" placeholder="Ce qui a compté aujourd’hui" onchange="e.note=this.value;save()">'+esc(e.note)+'</textarea></section>';
   if(step==3)h=TESTS.map(carte).join('');
-  if(step==2)h+='<a class="lien" href="./tests.html">⚡ Hooper et tests du jour →</a>';
   $('main').innerHTML=h;hero();
   $('perso').innerHTML=renderHiddenSection();
   for(const t of ouverts){const el=document.querySelector(`details[data-t="${t}"]`);if(el)el.open=true}
@@ -936,7 +940,6 @@ function hero(){
   const pas=[['Repas',Object.values(e.meals).some(mealSummary)],['Journée',!!e.type_jour],['Bilan',['energie','humeur','charge_mentale'].every(k=>e.echelles?.[k])]];
   $('hero').innerHTML=`<b>${n?'🔥 '+n+' jour'+(n>1?'s':'')+' de suite':'Nouvelle série à lancer'}</b><div class="pas">${pas.map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${t}</span>`).join('')}</div>`;
 }
-
 function resumeJour(x){
   if(!x)return '';
   const parts=[];
@@ -954,7 +957,6 @@ function resumeJour(x){
   if(x.note&&x.note.trim())parts.push('note');
   return parts.join(' · ')||'vide';
 }
-
 function refreshMonths(){
   const all=load(),months=[...new Set(Object.keys(all).map(d=>d.slice(0,7)))].sort().reverse();
   const cur=e?.date?.slice(0,7)||today().slice(0,7);
@@ -965,69 +967,12 @@ function hist(){
   const all=load(),keys=Object.keys(all).sort().reverse().slice(0,14);
   $('hist').innerHTML='<h3>Derniers jours enregistrés</h3>'+(keys.length?keys.map(d=>`<div class="mgr-item"><button type="button" class="sm" onclick="openDay('${d}')">${d}</button><small>${esc(resumeJour(all[d]))}</small></div>`).join(''):'<small>Aucune entrée</small>');
 }
-function download(name,content,type){
-  const b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement('a');
-  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
-}
-function exp(fmt,allFlag=false){
-  const all=load(),m=$('expMonth').value;
-  const rows=Object.entries(all).filter(([d])=>allFlag||d.startsWith(m)).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);
-  const tag=allFlag?'complet':m;
-  if(fmt==='json')return download(`mire_${tag}.json`,JSON.stringify(rows,null,2),'application/json');
-  if(fmt==='jsonl')return download(`mire_${tag}.jsonl`,rows.map(r=>JSON.stringify(r)).join('\n'),'application/jsonl');
-  const cols=['date','updated_at','type_jour','sieste','duree_sieste','note','hooper','mesures'];
-  const csv=[cols.join(','),...rows.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');
-  download(`mire_${tag}.csv`,csv,'text/csv;charset=utf-8');
-}
+function download(name,content,type){const b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exp(fmt,allFlag=false){const all=load(),m=$('expMonth').value;const rows=Object.entries(all).filter(([d])=>allFlag||d.startsWith(m)).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);const tag=allFlag?'complet':m;if(fmt==='json')return download(`mire_${tag}.json`,JSON.stringify(rows,null,2),'application/json');if(fmt==='jsonl')return download(`mire_${tag}.jsonl`,rows.map(r=>JSON.stringify(r)).join('\n'),'application/jsonl');const cols=['date','updated_at','type_jour','sieste','duree_sieste','note','hooper','mesures'];const csv=[cols.join(','),...rows.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');download(`mire_${tag}.csv`,csv,'text/csv;charset=utf-8')}
+function extractEntriesFromJSON(raw){if(Array.isArray(raw))return raw;if(Array.isArray(raw?.entries))return raw.entries;if(Array.isArray(raw?.days))return raw.days;if(raw&&typeof raw==='object')return Object.entries(raw).map(([k,v])=>(v&&typeof v==='object'?{date:v.date||k,...v}:null)).filter(Boolean);return []}
+async function importJSONFile(file){if(!file)return;try{const text=await file.text();const raw=JSON.parse(text);const rows=extractEntriesFromJSON(raw);const all=load();const importedDates=[];for(const item of rows){const d=typeof item?.date==='string'?item.date.slice(0,10):'';if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;all[d]=migrateEntry({...item,date:d},d);importedDates.push(d)}if(!importedDates.length){$('status').textContent='Import impossible : aucune date valide (AAAA-MM-JJ) trouvée.';return}store(all);const sorted=[...new Set(importedDates)].sort();step=0;openDay(sorted.at(-1));refreshMonths();hist();$('status').textContent=`Importé : ${sorted.length} jour(s) (${sorted.join(', ')})`}catch(err){$('status').textContent=`Erreur JSON : ${err?.message||'fichier invalide'}`}}
 
-function extractEntriesFromJSON(raw){
-  if(Array.isArray(raw))return raw;
-  if(Array.isArray(raw?.entries))return raw.entries;
-  if(Array.isArray(raw?.days))return raw.days;
-  if(raw && typeof raw==='object'){
-    return Object.entries(raw)
-      .map(([k,v])=>(v&&typeof v==='object'?{date:v.date||k,...v}:null))
-      .filter(Boolean);
-  }
-  return [];
-}
-
-async function importJSONFile(file){
-  if(!file)return;
-  try{
-    const text=await file.text();
-    const raw=JSON.parse(text);
-    const rows=extractEntriesFromJSON(raw);
-    const all=load();
-    const importedDates=[];
-    for(const item of rows){
-      const d=typeof item?.date==='string'?item.date.slice(0,10):'';
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
-      all[d]=migrateEntry({...item,date:d},d);
-      importedDates.push(d);
-    }
-    if(!importedDates.length){
-      $('status').textContent='Import impossible : aucune date valide (AAAA-MM-JJ) trouvée.';
-      return;
-    }
-    store(all);
-    const sorted=[...new Set(importedDates)].sort();
-    const target=sorted.at(-1);
-    step=0;
-    openDay(target);
-    refreshMonths();
-    hist();
-    $('status').textContent=`Importé : ${sorted.length} jour(s) (${sorted.join(', ')})`;
-  }catch(err){
-    $('status').textContent=`Erreur JSON : ${err?.message||'fichier invalide'}`;
-  }
-}
-
-$('file').addEventListener('change',async ev=>{
-  const f=ev.target.files?.[0];
-  ev.target.value='';
-  await importJSONFile(f);
-});
+$('file').addEventListener('change',async ev=>{const f=ev.target.files?.[0];ev.target.value='';await importJSONFile(f)});
 $('date').addEventListener('change',ev=>openDay(ev.target.value||today()));
 
 applique();
@@ -1035,6 +980,9 @@ openDay(today());
 refreshMonths();
 hist();
 </script>
+<!-- === FIN : SCRIPT PRINCIPAL TESTS === -->
+
+<!-- === DÉBUT : BOUTON MODE ÉDITION & ANTI-CLIC SCROLL === -->
 <script>
 {let defile=0,bloque=false;addEventListener('scroll',()=>defile=Date.now(),{passive:true});
 addEventListener('touchstart',()=>bloque=Date.now()-defile<120,{passive:true,capture:true});
@@ -1042,17 +990,57 @@ addEventListener('click',ev=>{if(bloque){ev.preventDefault();ev.stopPropagation(
 const b=document.createElement('button');b.type='button';b.className='edit-ui';b.textContent='✎ Personnaliser / supprimer';
 b.onclick=()=>{b.textContent=document.body.classList.toggle('edit')?'✓ Terminé':'✎ Personnaliser / supprimer'};document.body.append(b)}
 </script>
-<style>@view-transition{navigation:auto}
-.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}}
-body{touch-action:pan-y pinch-zoom}</style>
+<!-- === FIN : BOUTON MODE ÉDITION & ANTI-CLIC SCROLL === -->
+
+<!-- === DÉBUT : SWIPE FLUIDE (RETOUR HUB) === -->
 <script>
-{let d=null;
-addEventListener('touchstart',v=>{d=v.touches.length===1&&!v.target.closest('input,textarea,select,.overlay,.confirm-modal')?v.touches[0]:null},{passive:true});
-addEventListener('touchend',v=>{if(!d)return;const t=v.changedTouches[0],x=t.clientX-d.clientX,y=t.clientY-d.clientY;d=null;
-if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y)||document.querySelector('.overlay,.confirm-modal'))return;
-x>0?(()=>{location.href='./index.html'})():(()=>{})()},{passive:true});}
+(()=>{
+  const body=document.body;
+  let sx=0,sy=0,st=0,active=false,locking=false,locked=false;
+  addEventListener('touchstart',e=>{
+    if(e.touches.length!==1||e.target.closest('input,textarea,select,svg,.overlay,.confirm-modal')){active=false;return}
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();
+    active=true;locking=true;locked=false;body.style.transition='none';
+  },{passive:true});
+  addEventListener('touchmove',e=>{
+    if(!active||e.touches.length!==1)return;
+    const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(locking){
+      if(Math.abs(dx)<12&&Math.abs(dy)<12)return;
+      if(Math.abs(dx)>=Math.abs(dy)*0.85){locked=true;locking=false}
+      else{active=false;return}
+    }
+    if(locked && dx>0){
+      const p=Math.min(1,dx/window.innerWidth);
+      body.style.transform=`translate3d(${(dx*0.92).toFixed(1)}px,0,0)`;
+      body.style.opacity=String(Math.max(0.55,1-p*0.45));
+    }
+  },{passive:true});
+  const finish=e=>{
+    if(!active)return;active=false;if(!locked)return;
+    const t=e.changedTouches[0],dx=t.clientX-sx,dt=Math.max(1,Date.now()-st);
+    const go=dx>70||(dx>38&&dx/dt>0.32);
+    if(go){
+      body.style.transition='transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease-out';
+      body.style.transform=`translate3d(${Math.round(window.innerWidth*0.85)}px,0,0)`;
+      body.style.opacity='0';
+      setTimeout(()=>{location.href='./index.html'},190);
+    }else{
+      body.style.transition='transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease-out';
+      body.style.transform='translate3d(0,0,0)';body.style.opacity='1';
+      setTimeout(()=>{body.style.transition=''},230);
+    }
+  };
+  addEventListener('touchend',finish,{passive:true});
+  addEventListener('touchcancel',()=>{if(!active)return;active=false;body.style.transition='transform .2s ease-out, opacity .2s ease-out';body.style.transform='translate3d(0,0,0)';body.style.opacity='1'},{passive:true});
+})();
 </script>
-<script>addEventListener('pageshow',v=>{if(v.persisted)openDay(e.date)})</script>
+<!-- === FIN : SWIPE FLUIDE === -->
+
+<!-- === DÉBUT : RECHARGEMENT RETOUR BFCACHE === -->
+<script>
+addEventListener('pageshow',v=>{if(v.persisted&&e?.date)openDay(e.date)});
+</script>
+<!-- === FIN : RECHARGEMENT RETOUR BFCACHE === -->
 </body>
 </html>

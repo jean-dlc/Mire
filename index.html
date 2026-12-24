@@ -9,34 +9,26 @@
 <link rel="apple-touch-icon" href="./logo/MIRE_logo_background_eraser.png">
 <title>Mire — Accueil</title>
 <style>
+/* === DÉBUT : THÈME & BASE === */
 :root{
   color-scheme:light dark;
-  --bg:#f3f6f5;
-  --s:#fff;
-  --t:#14231f;
-  --m:#5b6c67;
-  --l:#cfdad6;
-  --a:#0b7a66;
-  --on:#fff;
+  --bg:#f3f6f5; --s:#fff; --t:#14231f; --m:#5b6c67; --l:#cfdad6;
+  --a:#0b7a66; --on:#fff; --blue:#3977bd;
   --tint:rgba(11,122,102,.08);
   --shadow:0 8px 22px -12px rgba(20,35,31,.18);
   --shadow-h:0 14px 28px -12px rgba(11,122,102,.28);
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --bg:#101a18;
-    --s:#192522;
-    --t:#e8f1ee;
-    --m:#97aaa4;
-    --l:#31433e;
-    --a:#46c2a6;
-    --on:#06231d;
+    --bg:#101a18; --s:#192522; --t:#e8f1ee; --m:#97aaa4; --l:#31433e;
+    --a:#46c2a6; --on:#06231d; --blue:#82b5ef;
     --tint:rgba(70,194,166,.1);
     --shadow:0 12px 26px -14px rgba(0,0,0,.55);
     --shadow-h:0 18px 34px -12px rgba(0,0,0,.72);
   }
 }
 *{box-sizing:border-box}
+html,body{overflow-x:hidden}
 body{
   font:15px/1.4 system-ui,sans-serif;
   color:var(--t);
@@ -47,12 +39,14 @@ body{
   display:flex;
   flex-direction:column;
   justify-content:center;
-  gap:28px;
+  gap:22px;
   position:relative;
-  background:
-    radial-gradient(110% 42% at 50% 24%,var(--tint),transparent 70%),
-    var(--bg);
+  background:radial-gradient(110% 42% at 50% 24%,var(--tint),transparent 70%),var(--bg);
+  touch-action:pan-y pinch-zoom;
+  will-change:transform,opacity;
 }
+/* === FIN : THÈME & BASE === */
+
 .topbar{
   position:fixed;
   top:max(14px,env(safe-area-inset-top));
@@ -66,64 +60,50 @@ body{
   z-index:2;
 }
 h1{font-size:20px;margin:0;letter-spacing:-.02em}
-.badge{
-  font-size:11px;
-  padding:2px 8px;
-  border-radius:999px;
-  background:var(--a);
-  color:var(--on);
-  font-weight:600;
-}
-.hero{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding-top:24px;
-}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--a);color:var(--on);font-weight:600}
+.hero{display:flex;justify-content:center;align-items:center;padding-top:24px}
 .hero img{
-  width:clamp(196px,80vw,368px);
-  height:clamp(196px,80vw,368px);
+  width:clamp(180px,68vw,310px);
+  height:clamp(180px,68vw,310px);
   object-fit:contain;
   filter:drop-shadow(0 14px 24px rgba(20,35,31,.16));
   animation:float 6.5s ease-in-out infinite;
 }
-@media(prefers-color-scheme:dark){
-  .hero img{filter:drop-shadow(0 16px 28px rgba(0,0,0,.55))}
+@media(prefers-color-scheme:dark){.hero img{filter:drop-shadow(0 16px 28px rgba(0,0,0,.55))}}
+
+/* === DÉBUT : STYLE MINI-CALENDRIER === */
+.cal-box{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--m);margin-bottom:8px}
+.cal-leg{display:inline-flex;align-items:center;gap:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 2px;border-radius:10px;border:1px solid var(--l);
+  background:var(--bg);color:inherit;text-decoration:none;
+  font-size:11px;font-variant-numeric:tabular-nums;
 }
-.cards{
-  display:grid;
-  gap:12px;
-}
+.cal-day.today{border-color:var(--a);font-weight:700}
+.cal-dots{display:flex;gap:3px;min-height:7px}
+.dot-j,.dot-t{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-j{background:var(--a)}
+.dot-t{background:var(--blue)}
+/* === FIN : STYLE MINI-CALENDRIER === */
+
+.cards{display:grid;gap:12px}
 a.card{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background:var(--s);
-  border:1px solid var(--l);
-  border-left:4px solid var(--a);
-  border-radius:14px;
-  padding:18px;
-  color:inherit;
-  text-decoration:none;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--s);border:1px solid var(--l);border-left:4px solid var(--a);
+  border-radius:14px;padding:18px;color:inherit;text-decoration:none;
   box-shadow:var(--shadow);
   transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
 }
 a.card h2{margin:0;font-size:17px;font-weight:650}
 a.card span{color:var(--a);font-size:18px;transition:transform .22s ease}
-a.card:hover{
-  transform:translateY(-2px);
-  box-shadow:var(--shadow-h);
-  border-color:color-mix(in srgb,var(--a) 45%,var(--l));
-}
+a.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-h);border-color:color-mix(in srgb,var(--a) 45%,var(--l))}
 a.card:hover span{transform:translateX(4px)}
 a.card:active{transform:scale(.99)}
-@keyframes float{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-4px)}
-}
-@media(prefers-reduced-motion:reduce){
-  .hero img,a.card,a.card span{animation:none;transition:none}
-}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.hero img,a.card,a.card span{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -135,6 +115,19 @@ a.card:active{transform:scale(.99)}
   <section class="hero" aria-label="Logo Mire">
     <img src="./logo/MIRE_logo_background_eraser.png" alt="Mire">
   </section>
+
+  <!-- === DÉBUT : BLOC MINI-CALENDRIER === -->
+  <section class="cal-box" aria-label="Calendrier des saisies">
+    <div class="cal-head">
+      <strong>Derniers 14 jours</strong>
+      <span class="cal-leg">
+        <i class="dot-j"></i> Journal
+        <i class="dot-t"></i> Tests
+      </span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+  <!-- === FIN : BLOC MINI-CALENDRIER === -->
 
   <main class="cards">
     <a class="card" href="./journal.html">
@@ -154,16 +147,97 @@ a.card:active{transform:scale(.99)}
       <span aria-hidden="true">→</span>
     </a>
   </main>
-<style>@view-transition{navigation:auto}
-.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}}
-body{touch-action:pan-y pinch-zoom}</style>
+
+<!-- === DÉBUT : SCRIPT MINI-CALENDRIER === -->
 <script>
-{let d=null;
-addEventListener('touchstart',v=>{d=v.touches.length===1&&!v.target.closest('input,textarea,select,.overlay,.confirm-modal')?v.touches[0]:null},{passive:true});
-addEventListener('touchend',v=>{if(!d)return;const t=v.changedTouches[0],x=t.clientX-d.clientX,y=t.clientY-d.clientY;d=null;
-if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y)||document.querySelector('.overlay,.confirm-modal'))return;
-x>0?(()=>{})():(()=>{location.href='./journal.html'})()},{passive:true});}
+(()=>{
+  const el = document.getElementById('calGrid');
+  if (!el) return;
+  let db = {};
+  try { db = JSON.parse(localStorage.getItem('mire_v5')) || {}; } catch {}
+
+  const hasJournal = x => {
+    if (!x || typeof x !== 'object') return false;
+    if (Object.values(x.meals||{}).some(m => m && (m.taille || m.cadre || m.texte || (m.items||[]).length || Object.values(m.portions||{}).some(v=>Number(v)>0)))) return true;
+    if (Object.values(x.counters||{}).some(v => Number(v)>0)) return true;
+    if ((x.cafe_heures||[]).length || (x.alcool_heures||[]).length) return true;
+    if (Object.values(x.echelles||{}).some(v => v!=null)) return true;
+    if ((x.genes||[]).some(g => g && g.active)) return true;
+    if ((x.tags||[]).length || (x.soir||[]).length || (x.mots||[]).length) return true;
+    if (x.type_jour || x.sieste || (x.note && x.note.trim())) return true;
+    return false;
+  };
+  const hasTests = x => {
+    if (!x || typeof x !== 'object') return false;
+    const m = x.mesures || {};
+    if (['hooper','stroop','reaction','tapping'].some(k => Array.isArray(m[k]) && m[k].length>0)) return true;
+    return Boolean(x.hooper?.total || x.stroop || x.reaction || x.reaction_ms!=null || x.tapping || x.tapping_10s!=null);
+  };
+
+  const todayIso = new Date().toLocaleDateString('sv');
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - i);
+    const iso = d.toISOString().slice(0,10);
+    const entry = db[iso];
+    const j = hasJournal(entry), t = hasTests(entry);
+    days.push(`<a class="cal-day ${iso===todayIso?'today':''}" href="./journal.html?date=${iso}" title="${iso}">
+      <span>${iso.slice(8,10)}/${iso.slice(5,7)}</span>
+      <span class="cal-dots">${j?'<i class="dot-j"></i>':''}${t?'<i class="dot-t"></i>':''}</span>
+    </a>`);
+  }
+  el.innerHTML = days.join('');
+})();
 </script>
+<!-- === FIN : SCRIPT MINI-CALENDRIER === -->
+
+<!-- === DÉBUT : SWIPE FLUIDE (VERS JOURNAL) === -->
+<script>
+(()=>{
+  const body = document.body;
+  let sx=0, sy=0, st=0, active=false, locking=false, locked=false;
+  addEventListener('touchstart', e=>{
+    if (e.touches.length!==1 || e.target.closest('input,textarea,select,svg,.overlay,.confirm-modal')) { active=false; return; }
+    const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now();
+    active=true; locking=true; locked=false; body.style.transition='none';
+  }, {passive:true});
+  addEventListener('touchmove', e=>{
+    if (!active || e.touches.length!==1) return;
+    const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if (locking) {
+      if (Math.abs(dx)<12 && Math.abs(dy)<12) return;
+      if (dx < -6 && Math.abs(dx)>=Math.abs(dy)*0.85) { locked=true; locking=false; }
+      else { active=false; return; }
+    }
+    if (locked && dx < 0) {
+      const p=Math.min(1, Math.abs(dx)/window.innerWidth);
+      body.style.transform=`translate3d(${(dx*0.92).toFixed(1)}px,0,0)`;
+      body.style.opacity=String(Math.max(0.55, 1-p*0.45));
+    }
+  }, {passive:true});
+  const finish = e=>{
+    if (!active) return; active=false; if (!locked) return;
+    const t=e.changedTouches[0], dx=t.clientX-sx, dt=Math.max(1,Date.now()-st);
+    const go = Math.abs(dx)>70 || (Math.abs(dx)>38 && Math.abs(dx)/dt>0.32);
+    if (go && dx < 0) {
+      body.style.transition='transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease-out';
+      body.style.transform=`translate3d(${-Math.round(window.innerWidth*0.85)}px,0,0)`;
+      body.style.opacity='0';
+      setTimeout(()=>{ location.href='./journal.html'; }, 190);
+    } else {
+      body.style.transition='transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease-out';
+      body.style.transform='translate3d(0,0,0)'; body.style.opacity='1';
+      setTimeout(()=>{ body.style.transition=''; }, 230);
+    }
+  };
+  addEventListener('touchend', finish, {passive:true});
+  addEventListener('touchcancel', ()=>{
+    if (!active) return; active=false;
+    body.style.transition='transform .2s ease-out, opacity .2s ease-out';
+    body.style.transform='translate3d(0,0,0)'; body.style.opacity='1';
+  }, {passive:true});
+})();
+</script>
+<!-- === FIN : SWIPE FLUIDE === -->
 </body>
 </html>

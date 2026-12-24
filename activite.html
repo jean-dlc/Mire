@@ -8,6 +8,8 @@
 <link rel="icon" href="./logo/MIRE_logo_background_eraser.png" type="image/png">
 <link rel="apple-touch-icon" href="./logo/MIRE_logo_background_eraser.png">
 <title>Mire — Activité sportive</title>
+
+<!-- === DÉBUT : CSS DE BASE & COMPOSANTS === -->
 <style>
 :root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff;--danger:#b84a4a}
 @media(prefers-color-scheme:dark){:root{--bg:#101a18;--s:#192522;--t:#e8f1ee;--m:#97aaa4;--l:#31433e;--a:#46c2a6;--on:#06231d;--danger:#e06c6c}}
@@ -47,6 +49,9 @@ small{color:var(--m)}
 summary{color:var(--a);font-weight:600;padding:12px 2px;cursor:pointer}
 [hidden],select[data-c]{display:none!important}
 </style>
+<!-- === FIN : CSS DE BASE & COMPOSANTS === -->
+
+<!-- === DÉBUT : CSS THÈME UI (#ui) === -->
 <style id="ui">
 body{padding:14px 16px calc(100px + env(safe-area-inset-bottom));background:radial-gradient(120% 30% at 50% 0,color-mix(in srgb,var(--a) 14%,transparent),transparent),var(--bg);background-attachment:fixed}
 section{border-radius:20px;padding:18px 16px;margin-top:16px;border:0;box-shadow:0 8px 24px -16px rgba(0,30,20,.35)}
@@ -69,8 +74,20 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
 @media(prefers-reduced-motion:no-preference){main.entre{animation:entre .3s ease}@keyframes entre{from{opacity:0;transform:translateY(10px)}}}
 .tabs button{min-height:48px;font-weight:700}.bar button{box-shadow:0 10px 22px -10px var(--a)}
 </style>
+<!-- === FIN : CSS THÈME UI (#ui) === -->
+
+<!-- === DÉBUT : CSS OVERFLOW & TRANSITION SWIPE === -->
+<style>
+html,body{overflow-x:hidden}
+body{will-change:transform,opacity;touch-action:pan-y pinch-zoom}
+@view-transition{navigation:auto}
+.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+<!-- === FIN : CSS OVERFLOW & TRANSITION SWIPE === -->
 </head>
 <body>
+<!-- === DÉBUT : HEADER & BANNIÈRE ÉDITION === -->
 <header>
   <div class="row">
     <img src="./logo/MIRE_logo_background_eraser.png" alt="Mire" width="28" height="28" style="object-fit:contain">
@@ -85,7 +102,9 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
   <small id="editLabel" style="color:var(--t);font-weight:600">Modification d’une fiche</small>
   <button type="button" class="sm" id="cancelEdit">Nouvelle fiche</button>
 </div>
+<!-- === FIN : HEADER & BANNIÈRE ÉDITION === -->
 
+<!-- === DÉBUT : FORMULAIRE AVANT / APRÈS === -->
 <form id="form">
 <section id="jour"><div class="row" id="dayNav"><button type="button" class="sm" id="prevDay" aria-label="Jour précédent">←</button><input type="date" id="date" required style="flex:1;width:auto"><button type="button" class="sm" id="todayBtn">Auj.</button><button type="button" class="sm" id="nextDay" aria-label="Jour suivant">→</button></div><div class="g" id="dayStrip"></div><small id="journalHint"></small></section>
 <nav class="tabs"><button type="button" data-p="avant">Avant</button><button type="button" data-p="apres">Après</button></nav>
@@ -100,6 +119,9 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
 <details><summary>Plus : zones, heure, trace, fiabilité</summary><section><div class="f"><small>Ordre du jour</small><select id="ordre"><option value="1">1re activité</option><option value="2">2e activité</option><option value="3">3e activité</option></select></div><label class="f"><small>Heure approx.</small><input type="time" id="heureApprox"></label><label class="f"><small>ID Garmin / trace</small><input type="text" id="garminId" placeholder="rempli au fusionnement"></label><div class="f"><small>Fiabilité</small><select id="fiabilite" data-c><option value="fiable">Fiable</option><option value="douteux">Douteux, à recaler</option></select></div><div id="zones"></div><div class="g"><button type="button" class="sm" id="addZone">+ Zone entrée → sortie</button></div></section></details>
 <div class="bar"><button type="submit" class="on" id="submitBtn"></button></div>
 </form>
+<!-- === FIN : FORMULAIRE AVANT / APRÈS === -->
+
+<!-- === DÉBUT : EXPORT / IMPORT & LISTE FICHES === -->
 <details><summary>Exporter / importer</summary><div class="g"><button type="button" id="expJson">Exporter JSON</button><button type="button" id="expCsv">Exporter CSV</button><button type="button" id="impBtn">Importer JSON</button><input type="file" id="impFile" accept=".json,application/json" hidden></div></details>
 <section>
   <h2>Fiches enregistrées</h2>
@@ -107,7 +129,9 @@ a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radiu
 </section>
 
 <div id="modalRoot"></div>
+<!-- === FIN : EXPORT / IMPORT & LISTE FICHES === -->
 
+<!-- === DÉBUT : SCRIPT PRINCIPAL ACTIVITÉ === -->
 <script>
 const KEY='mire_v5_activites',JOURNAL_KEY='mire_v5',VET_KEY='mire_v5_vetements',MOT_KEY='mire_v5_mots_sport';
 const $=id=>document.getElementById(id);
@@ -123,6 +147,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{retur
 function saveAll(arr){localStorage.setItem(KEY,JSON.stringify(arr));$('status').textContent='Enregistré'}
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`)}
 
+/* === DÉBUT : NAVIGATION JOUR & BANDEAU === */
 function isoOffset(days){
   const d=new Date();
   d.setDate(d.getDate()+days);
@@ -174,7 +199,9 @@ $('prevDay').onclick=()=>setDate(shiftDate($('date').value||isoOffset(0),-1));
 $('nextDay').onclick=()=>setDate(shiftDate($('date').value||isoOffset(0),1));
 $('todayBtn').onclick=()=>setDate(isoOffset(0));
 $('date').onchange=()=>setDate($('date').value||isoOffset(0));
+/* === FIN : NAVIGATION JOUR & BANDEAU === */
 
+/* === DÉBUT : ÉCHELLES, CHIPS & CATALOGUES === */
 function loadList(key,fallback){
   try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)&&a.length?a:fallback.slice()}
   catch{return fallback.slice()}
@@ -273,7 +300,9 @@ function addZone(z={}){
   row.querySelector('button').onclick=()=>row.remove();
   $('zones').appendChild(row);
 }
+/* === FIN : ÉCHELLES, CHIPS & CATALOGUES === */
 
+/* === DÉBUT : BROUILLON, SAUVEGARDE & LISTE === */
 const BROUILLON='mire_v5_brouillon';
 const CHAMPS={heureApprox:'heureApprox',garminId:'garmin_id',compagnie:'compagnie',chien:'chien',gels:'gels',cafeine:'cafeine',boisson:'boisson',feeling:'feeling',feelingMeteo:'feeling_meteo',pluieRessenti:'pluie_ressenti',surface:'surface',frein:'frein',fiabilite:'fiabilite',notes:'notes',sport:'sport',gelsNb:'gels_nb'};
 const ECH={diffAttendue:'diff_attendue',diffMoyenne:'diff_moyenne',diffPic:'diff_pic',diffTerrain:'diff_terrain'};
@@ -398,7 +427,9 @@ $('form').onsubmit=ev=>{
   else{blank(e.date);$('status').textContent='Fiche terminée'}
   window.scrollTo({top:0,behavior:'smooth'});
 };
+/* === FIN : BROUILLON, SAUVEGARDE & LISTE === */
 
+/* === DÉBUT : EXPORT & IMPORT === */
 function dl(name,content,type){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([content],{type}));
@@ -425,11 +456,15 @@ $('impFile').onchange=async ev=>{
   }catch{$('status').textContent='Import JSON invalide'}
   ev.target.value='';
 };
+/* === FIN : EXPORT & IMPORT === */
 
 renderList();
 let br=null;try{br=JSON.parse(localStorage.getItem(BROUILLON))}catch{}
 if(br?.e){fill(br.e);setPhase(br.phase)}else{blank(isoOffset(0));setDate(isoOffset(0))}
 </script>
+<!-- === FIN : SCRIPT PRINCIPAL ACTIVITÉ === -->
+
+<!-- === DÉBUT : BOUTON MODE ÉDITION & ANTI-CLIC SCROLL === -->
 <script>
 {let defile=0,bloque=false;addEventListener('scroll',()=>defile=Date.now(),{passive:true});
 addEventListener('touchstart',()=>bloque=Date.now()-defile<120,{passive:true,capture:true});
@@ -437,16 +472,72 @@ addEventListener('click',ev=>{if(bloque){ev.preventDefault();ev.stopPropagation(
 const b=document.createElement('button');b.type='button';b.className='edit-ui';b.textContent='✎ Personnaliser / supprimer';
 b.onclick=()=>{b.textContent=document.body.classList.toggle('edit')?'✓ Terminé':'✎ Personnaliser / supprimer'};document.body.append(b)}
 </script>
-<style>@view-transition{navigation:auto}
-.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateX(24px)}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}}
-body{touch-action:pan-y pinch-zoom}</style>
+<!-- === FIN : BOUTON MODE ÉDITION & ANTI-CLIC SCROLL === -->
+
+<!-- === DÉBUT : SWIPE FLUIDE (ONGLETS & RETOUR HUB) === -->
 <script>
-{let d=null;
-addEventListener('touchstart',v=>{d=v.touches.length===1&&!v.target.closest('input,textarea,select,.overlay,.confirm-modal')?v.touches[0]:null},{passive:true});
-addEventListener('touchend',v=>{if(!d)return;const t=v.changedTouches[0],x=t.clientX-d.clientX,y=t.clientY-d.clientY;d=null;
-if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y)||document.querySelector('.overlay,.confirm-modal'))return;
-x>0?(()=>{phase==='apres'?setPhase('avant'):location.href='./index.html'})():(()=>{if(phase==='avant')setPhase('apres')})()},{passive:true});}
+(()=>{
+  const body=document.body;
+  let sx=0,sy=0,st=0,active=false,locking=false,locked=false,dir=0;
+  addEventListener('touchstart',e=>{
+    if(e.touches.length!==1||e.target.closest('input,textarea,select,svg,.overlay,.confirm-modal')){active=false;return}
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();
+    active=true;locking=true;locked=false;dir=0;body.style.transition='none';
+  },{passive:true});
+  addEventListener('touchmove',e=>{
+    if(!active||e.touches.length!==1)return;
+    const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(locking){
+      if(Math.abs(dx)<12&&Math.abs(dy)<12)return;
+      if(Math.abs(dx)>=Math.abs(dy)*0.85){locked=true;locking=false;dir=dx>=0?1:-1}
+      else{active=false;return}
+    }
+    if(!locked)return;
+    if(dir>0&&(phase==='apres'||dx>0)){
+      const p=Math.min(1,Math.abs(dx)/window.innerWidth);
+      body.style.transform=`translate3d(${(dx*0.92).toFixed(1)}px,0,0)`;
+      body.style.opacity=String(Math.max(0.55,1-p*0.45));
+    }else if(dir<0&&phase==='avant'){
+      const p=Math.min(1,Math.abs(dx)/window.innerWidth);
+      body.style.transform=`translate3d(${(dx*0.55).toFixed(1)}px,0,0)`;
+      body.style.opacity=String(Math.max(0.75,1-p*0.25));
+    }
+  },{passive:true});
+  const resetBody=()=>{
+    body.style.transition='transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease-out';
+    body.style.transform='translate3d(0,0,0)';body.style.opacity='1';
+    setTimeout(()=>{body.style.transition=''},230);
+  };
+  const finish=e=>{
+    if(!active)return;active=false;if(!locked)return;
+    const t=e.changedTouches[0],dx=t.clientX-sx,dt=Math.max(1,Date.now()-st);
+    const go=Math.abs(dx)>70||(Math.abs(dx)>38&&Math.abs(dx)/dt>0.32);
+    if(!go){resetBody();return}
+    if(dx>0){
+      if(phase==='apres'){
+        setPhase('avant');resetBody();
+      }else{
+        body.style.transition='transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease-out';
+        body.style.transform=`translate3d(${Math.round(window.innerWidth*0.85)}px,0,0)`;
+        body.style.opacity='0';
+        setTimeout(()=>{location.href='./index.html'},190);
+      }
+    }else if(phase==='avant'){
+      setPhase('apres');resetBody();
+    }else{
+      resetBody();
+    }
+  };
+  addEventListener('touchend',finish,{passive:true});
+  addEventListener('touchcancel',()=>{if(!active)return;active=false;resetBody()},{passive:true});
+})();
 </script>
+<!-- === FIN : SWIPE FLUIDE === -->
+
+<!-- === DÉBUT : RECHARGEMENT RETOUR BFCACHE === -->
+<script>
+addEventListener('pageshow',v=>{if(v.persisted){renderList();renderDayNav()}});
+</script>
+<!-- === FIN : RECHARGEMENT RETOUR BFCACHE === -->
 </body>
 </html>
