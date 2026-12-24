@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0b7a66">
-<link rel="icon" href="./logo/MIRE_logo.png" type="image/png">
-<link rel="apple-touch-icon" href="./logo/MIRE_logo.png">
+<link rel="icon" href="./logo/MIRE_logo_background_eraser.png" type="image/png">
+<link rel="apple-touch-icon" href="./logo/MIRE_logo_background_eraser.png">
 <title>Mire — Activité sportive</title>
 <style>
 :root{color-scheme:light dark;--bg:#f3f6f5;--s:#fff;--t:#14231f;--m:#5b6c67;--l:#cfdad6;--a:#0b7a66;--on:#fff;--danger:#b84a4a}
@@ -33,12 +33,47 @@ button.danger{border-color:var(--danger);color:var(--danger)}
 small{color:var(--m)}
 .confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
 .confirm-card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;max-width:400px;width:100%}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+.scale button{min-height:36px;padding:4px}
+.edit-banner{display:none;background:color-mix(in srgb,var(--a) 14%,transparent);border:1px solid var(--a);border-radius:10px;padding:8px 10px;margin-top:10px;justify-content:space-between;align-items:center;gap:8px}
+.edit-banner.show{display:flex}
+.f{display:block;margin-top:14px}.f>small{display:block}
+.g button{border-radius:999px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:20}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:20}.bar button{width:100%;min-height:50px}
+.add{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}
+.zone-row{grid-template-columns:1fr 1fr}
+.scale+small{display:block;min-height:19px;margin-top:4px}
+summary{color:var(--a);font-weight:600;padding:12px 2px;cursor:pointer}
+[hidden],select[data-c]{display:none!important}
+</style>
+<style id="ui">
+body{padding:14px 16px calc(100px + env(safe-area-inset-bottom));background:radial-gradient(120% 30% at 50% 0,color-mix(in srgb,var(--a) 14%,transparent),transparent),var(--bg);background-attachment:fixed}
+section{border-radius:20px;padding:18px 16px;margin-top:16px;border:0;box-shadow:0 8px 24px -16px rgba(0,30,20,.35)}
+section h2{font-size:17px;letter-spacing:-.01em}
+section.meal-card,section.meal-card.open{border:0;border-left:4px solid var(--l)}section.meal-card.filled{border-left-color:var(--a)}
+button{min-height:44px;border-radius:14px;transition:transform .12s,background .2s}button:active{transform:scale(.95)}
+button.sm{min-height:38px}button.on{box-shadow:0 6px 14px -8px var(--a);font-weight:650}
+.g{gap:10px;margin-top:12px}.g10{gap:8px}
+.g>button{border-radius:999px;padding-inline:15px}
+.time-presets,.time-chips>.row{display:none}.time-btn{min-height:40px;min-width:40px}
+body:not(.edit) :is([onclick^="toggleMgr("],[onclick^="resetNutrition"],[onclick^="removeGene"],[onclick^="deleteTest"],[onclick^="delEntry"],[data-retirer],.add){display:none}
+body.edit .time-presets{display:flex}
+.edit-ui{display:block;margin:22px auto 0;background:none;border:1px dashed var(--l);color:var(--m)}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--s);border-top:1px solid var(--l);z-index:30;gap:4px}
+#nav button{border:0;font-size:13px;padding:6px 2px;min-height:50px}
+#hero{margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 65%,#1b4f9c));color:var(--on)}
+#hero b{font-size:22px}.pas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pas span{font-size:12px;font-weight:600;opacity:.6;border-top:5px solid currentColor;padding-top:4px}.pas span.ok{opacity:1}
+a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radius:16px;background:var(--s);color:var(--a);font-weight:700;text-decoration:none}
+.tests #nav,.tests #hero,.tests #data{display:none}
+@media(prefers-reduced-motion:no-preference){main.entre{animation:entre .3s ease}@keyframes entre{from{opacity:0;transform:translateY(10px)}}}
+.tabs button{min-height:48px;font-weight:700}.bar button{box-shadow:0 10px 22px -10px var(--a)}
 </style>
 </head>
 <body>
 <header>
   <div class="row">
-    <img src="./logo/MIRE_logo.png" alt="Mire" width="28" height="28" style="border-radius:7px;object-fit:cover">
+    <img src="./logo/MIRE_logo_background_eraser.png" alt="Mire" width="28" height="28" style="object-fit:contain">
     <h1>Activité</h1>
     <span class="badge">SPORT</span>
   </div>
@@ -46,87 +81,26 @@ small{color:var(--m)}
 </header>
 <small id="status">Annotations humaines uniquement — pas de recopie Garmin.</small>
 
+<div class="edit-banner" id="editBanner">
+  <small id="editLabel" style="color:var(--t);font-weight:600">Modification d’une fiche</small>
+  <button type="button" class="sm" id="cancelEdit">Nouvelle fiche</button>
+</div>
+
 <form id="form">
-  <section>
-    <h2>Ancrage (jointure post-prod)</h2>
-    <div class="grid2">
-      <label><small>Date</small><input type="date" id="date" required></label>
-      <label><small>Ordre du jour</small>
-        <select id="ordre">
-          <option value="1">1re activité</option>
-          <option value="2">2e activité</option>
-          <option value="3">3e activité</option>
-        </select>
-      </label>
-    </div>
-    <div class="grid2" style="margin-top:8px">
-      <label><small>Heure approx. (si cheval minuit)</small><input type="time" id="heureApprox"></label>
-      <label><small>ID Garmin (optionnel)</small><input type="text" id="garminId" placeholder="rempli au fusionnement"></label>
-    </div>
-  </section>
-
-  <section>
-    <h2>Nutrition</h2>
-    <div class="grid2">
-      <label><small>Gels + km approx.</small><input type="text" id="gels" placeholder="ex. 2 @ km 18, 34"></label>
-      <label><small>Caféine</small>
-        <select id="cafeine">
-          <option value="non">Non</option>
-          <option value="partielle">Partielle</option>
-          <option value="oui">Oui</option>
-        </select>
-      </label>
-    </div>
-    <label style="display:block;margin-top:8px"><small>Boisson</small><input type="text" id="boisson" placeholder="eau, isotonique, flasque..."></label>
-  </section>
-
-  <section>
-    <h2>Terrain &amp; zones (entrée / sortie)</h2>
-    <div class="grid2">
-      <label><small>Surface dominante</small>
-        <select id="surface">
-          <option value="sec">Sec / roulant</option>
-          <option value="humide">Humide</option>
-          <option value="gras">Glissant / gras</option>
-          <option value="bourbier">Bourbier / appui ruiné</option>
-          <option value="cailloux">Cailloux / cassant</option>
-          <option value="mixte">Mixte</option>
-        </select>
-      </label>
-      <label><small>Frein principal</small>
-        <select id="frein">
-          <option value="aucun">Aucun</option>
-          <option value="glisse">Glisse / patinage</option>
-          <option value="marches">Relances / marches</option>
-          <option value="pose_pied">Pose de pied / racines</option>
-          <option value="gel_neige">Gel / neige</option>
-        </select>
-      </label>
-    </div>
-    <label style="display:block;margin-top:8px"><small>Fiabilité de la saisie</small>
-      <select id="fiabilite">
-        <option value="fiable">Fiable</option>
-        <option value="douteux">Douteux (à recaler sur .fit)</option>
-      </select>
-    </label>
-    <div id="zones"></div>
-    <div class="g"><button type="button" class="sm" id="addZone">+ Zone entrée → sortie</button></div>
-  </section>
-
-  <section>
-    <h2>Note courte / incident</h2>
-    <textarea id="notes" placeholder="Ex. mur de boue en montée, marche forcée, glissade..."></textarea>
-  </section>
-
-  <div class="g">
-    <button type="submit" class="on">Enregistrer la fiche</button>
-    <button type="button" id="expJson">Exporter JSON</button>
-    <button type="button" id="expCsv">Exporter CSV</button>
-    <button type="button" id="impBtn">Importer JSON</button>
-    <input type="file" id="impFile" accept=".json,application/json" hidden>
-  </div>
+<section id="jour"><div class="row" id="dayNav"><button type="button" class="sm" id="prevDay" aria-label="Jour précédent">←</button><input type="date" id="date" required style="flex:1;width:auto"><button type="button" class="sm" id="todayBtn">Auj.</button><button type="button" class="sm" id="nextDay" aria-label="Jour suivant">→</button></div><div class="g" id="dayStrip"></div><small id="journalHint"></small></section>
+<nav class="tabs"><button type="button" data-p="avant">Avant</button><button type="button" data-p="apres">Après</button></nav>
+<div id="avant"><section><h2>La séance</h2><div class="f"><small>Type</small><select id="sport" data-c><option value="">—</option><option value="route">Route</option><option value="trail">Trail</option><option value="rando">Rando</option><option value="velo">Vélo</option><option value="renfo">Renfo</option><option value="autre">Autre</option></select></div><div class="f"><small>Avec qui</small><select id="compagnie" data-c><option value="solo">Solo</option><option value="binome">Binôme</option><option value="groupe">Groupe</option><option value="course">Course / dossard</option></select></div><div class="f"><small>Chien</small><select id="chien" data-c><option value="non">Non</option><option value="harnais_cani">Harnais / cani</option><option value="libre">Libre</option></select></div><div class="f"><small>Difficulté attendue</small><div class="scale" data-field="diffAttendue"></div></div></section>
+<section><h2>Équipement</h2><button type="button" class="sm" id="copier">Reprendre la dernière séance</button><div class="f"><small>Sac</small><select id="sac" data-c><option value="non">Non</option><option value="gilet">Gilet</option><option value="oui">Sac</option></select></div><div class="f"><small>Bâtons</small><select id="batons" data-c><option value="non">Non</option><option value="portes">Portés</option><option value="utilises">Utilisés</option></select></div><div class="f"><small>Ceinture</small><select id="ceinture" data-c><option value="non">Non</option><option value="oui">Oui</option></select></div><div class="f"><small>Flasques</small><select id="flasquesNb" data-c><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><div class="f"><div class="row"><small>Vêtements</small><button type="button" class="sm" data-retirer="vetChips">Retirer…</button></div><div class="g" id="vetChips"></div><div class="add"><input type="text" id="newVet" placeholder="ex. coupe-vent" maxlength="32"><button type="button" class="sm" id="addVet">Ajouter</button></div></div></section>
+</div>
+<div id="apres" hidden><section><h2>Effort ressenti</h2><small id="ecart"></small><div class="f"><small>Difficulté moyenne</small><div class="scale" data-field="diffMoyenne"></div></div><div class="f"><small>Moment le plus dur</small><div class="scale" data-field="diffPic"></div></div><div class="f"><small>Terrain</small><div class="scale" data-field="diffTerrain"></div></div></section>
+<section><h2>Ravitaillement pris</h2><div class="f"><small>Gels</small><select id="gelsNb" data-c><option value="">—</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6+</option></select></div><label class="f"><small>À quels km</small><input type="text" id="gels" placeholder="ex. 18, 34"></label><div class="f"><small>Caféine</small><select id="cafeine" data-c><option value="">—</option><option value="non">Non</option><option value="partielle">Partielle</option><option value="oui">Oui</option></select></div><label class="f"><small>Boisson</small><input type="text" id="boisson" placeholder="eau, isotonique…"></label></section>
+<section><h2>Ressenti</h2><div class="f"><div class="row"><small>Mots pour la sortie, 3 max</small><button type="button" class="sm" data-retirer="motChips">Retirer…</button></div><div class="g" id="motChips"></div><div class="add"><input type="text" id="newMot" placeholder="Nouveau mot" maxlength="24"><button type="button" class="sm" id="addMot">Ajouter</button></div></div><div class="f"><small>État d’esprit</small><select id="feeling" data-c><option value="">—</option><option value="lucide">Lucide / posé</option><option value="libere">Libéré / emballé</option><option value="tendu">Tendu / crispé</option><option value="frustre">Frustré / déçu</option></select></div><div class="f"><small>Incidents</small><div class="g" id="flagChips"></div></div><label class="f"><small>Note libre</small><textarea id="notes" placeholder="Ex. mur de boue en montée, glissade…"></textarea></label></section>
+<section><h2>Conditions</h2><div class="f"><small>Météo ressentie</small><select id="feelingMeteo" data-c><option value="">—</option><option value="confortable">Confortable</option><option value="humide_penible">Humide pénible</option><option value="pluie_gene">Pluie gênante</option><option value="froid_mordant">Froid mordant</option><option value="chaleur_lourde">Chaleur lourde</option><option value="vent_usant">Vent usant</option></select></div><div class="f"><small>Pluie</small><select id="pluieRessenti" data-c><option value="">—</option><option value="aucune">Aucune</option><option value="bruine">Bruine</option><option value="averse">Averses</option><option value="continue">Continue</option></select></div><div class="f"><small>Sol dominant</small><select id="surface" data-c><option value="">—</option><option value="sec">Sec / roulant</option><option value="humide">Humide</option><option value="gras">Gras / glissant</option><option value="bourbier">Bourbier</option><option value="cailloux">Cailloux</option><option value="mixte">Mixte</option></select></div><div class="f"><small>Frein principal</small><select id="frein" data-c><option value="">—</option><option value="aucun">Aucun</option><option value="glisse">Glisse</option><option value="marches">Relances / marches</option><option value="pose_pied">Pose de pied / racines</option><option value="gel_neige">Gel / neige</option></select></div></section>
+</div>
+<details><summary>Plus : zones, heure, trace, fiabilité</summary><section><div class="f"><small>Ordre du jour</small><select id="ordre"><option value="1">1re activité</option><option value="2">2e activité</option><option value="3">3e activité</option></select></div><label class="f"><small>Heure approx.</small><input type="time" id="heureApprox"></label><label class="f"><small>ID Garmin / trace</small><input type="text" id="garminId" placeholder="rempli au fusionnement"></label><div class="f"><small>Fiabilité</small><select id="fiabilite" data-c><option value="fiable">Fiable</option><option value="douteux">Douteux, à recaler</option></select></div><div id="zones"></div><div class="g"><button type="button" class="sm" id="addZone">+ Zone entrée → sortie</button></div></section></details>
+<div class="bar"><button type="submit" class="on" id="submitBtn"></button></div>
 </form>
-
+<details><summary>Exporter / importer</summary><div class="g"><button type="button" id="expJson">Exporter JSON</button><button type="button" id="expCsv">Exporter CSV</button><button type="button" id="impBtn">Importer JSON</button><input type="file" id="impFile" accept=".json,application/json" hidden></div></details>
 <section>
   <h2>Fiches enregistrées</h2>
   <div id="list"><small>Aucune fiche.</small></div>
@@ -135,12 +109,157 @@ small{color:var(--m)}
 <div id="modalRoot"></div>
 
 <script>
-const KEY='mire_v5_activites',$=id=>document.getElementById(id);
+const KEY='mire_v5_activites',JOURNAL_KEY='mire_v5',VET_KEY='mire_v5_vetements',MOT_KEY='mire_v5_mots_sport';
+const $=id=>document.getElementById(id);
+const DEFAULT_VET=['Coupe-vent','Manchettes','T-shirt technique','Collant','Gants légers'];
+const DEFAULT_MOTS=['Roulant','Haché','Piégeux','Usant','Rythmé','Glissant'];
+const FLAGS=['Chaleur','Froid','Vent','Glissade','Casse-pattes','Crampe','Digestion','Gêne localisée'];
+
 let pending=null;
+let editingId=null;
+let state={diffAttendue:null,diffMoyenne:null,diffPic:null,diffTerrain:null,vetements:[],mots:[],flags:[]};
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
 function saveAll(arr){localStorage.setItem(KEY,JSON.stringify(arr));$('status').textContent='Enregistré'}
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`)}
+
+function isoOffset(days){
+  const d=new Date();
+  d.setDate(d.getDate()+days);
+  return d.toLocaleDateString('sv');
+}
+function shiftDate(iso,delta){
+  const d=new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate()+delta);
+  return d.toISOString().slice(0,10);
+}
+function hasJournalFor(iso){
+  try{
+    const raw=JSON.parse(localStorage.getItem(JOURNAL_KEY));
+    if(!raw)return false;
+    if(Array.isArray(raw))return raw.some(x=>x?.date===iso);
+    return Boolean(raw[iso]);
+  }catch{return false}
+}
+function renderDayNav(){
+  const cur=$('date').value||isoOffset(0);
+  const acts=load();
+  const countByDate=acts.reduce((acc,x)=>{
+    if(x?.date)acc[x.date]=(acc[x.date]||0)+1;
+    return acc;
+  },{});
+  $('dayStrip').innerHTML=[-3,-2,-1,0,1].map(off=>{
+    const iso=shiftDate(isoOffset(0),off);
+    const active=iso===cur;
+    const n=countByDate[iso]||0;
+    const label=off===0?'Auj.':iso.slice(5);
+    return `<button type="button" class="sm ${active?'on':''}" data-iso="${iso}">${label}${n?` (${n})`:''}</button>`;
+  }).join('');
+  $('dayStrip').querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>setDate(b.dataset.iso);
+  });
+  $('journalHint').textContent=hasJournalFor(cur)
+    ?`Journal présent pour ${cur} · ${countByDate[cur]||0} activité(s) enregistrée(s)`
+    :`Aucune entrée journal détectée pour ${cur} · ${countByDate[cur]||0} activité(s)`;
+}
+function setDate(iso){
+  const p=load().find(x=>x.date===iso&&x.statut==='avant');
+  if(p&&p.id!==editingId){fill(p);setPhase('apres');return}
+  if(editingId&&!p&&$('date').value!==iso){blank(iso);return}
+  $('date').value=iso;
+  if(!editingId)$('ordre').value=String(Math.min(3,load().filter(x=>x.date===iso).length+1));
+  renderDayNav();
+}
+$('prevDay').onclick=()=>setDate(shiftDate($('date').value||isoOffset(0),-1));
+$('nextDay').onclick=()=>setDate(shiftDate($('date').value||isoOffset(0),1));
+$('todayBtn').onclick=()=>setDate(isoOffset(0));
+$('date').onchange=()=>setDate($('date').value||isoOffset(0));
+
+function loadList(key,fallback){
+  try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)&&a.length?a:fallback.slice()}
+  catch{return fallback.slice()}
+}
+let vetCatalog=loadList(VET_KEY,DEFAULT_VET);
+let motCatalog=loadList(MOT_KEY,DEFAULT_MOTS);
+
+const EFFORT=['Très facile, je chante','Facile, je discute','Soutenu, phrases courtes','Dur, quelques mots','À fond, impossible de parler'];
+const NIV={diffAttendue:EFFORT,diffMoyenne:EFFORT,diffPic:EFFORT,diffTerrain:['Lisse, aucune attention','Facile','Demande de l’attention','Technique, je ralentis','Très technique, je marche']};
+function renderScales(){
+  document.querySelectorAll('.scale').forEach(box=>{
+    const f=box.dataset.field,v=state[f];
+    box.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${v===n?'on':''}" data-n="${n}">${n}</button>`).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const n=Number(b.dataset.n);state[f]=v===n?null:n;renderScales();
+    });
+    if(!box.nextElementSibling)box.after(document.createElement('small'));
+    box.nextElementSibling.textContent=v?NIV[f][v-1]:NIV[f].map((t,i)=>i===0||i===4?`${i+1} = ${t}`:'').filter(Boolean).join(' · ');
+  });
+  const d=state.diffMoyenne-state.diffAttendue;
+  $('ecart').textContent=state.diffMoyenne&&state.diffAttendue?(d>0?'Plus dur que prévu':d<0?'Plus facile que prévu':'Conforme au prévu'):'';
+}
+function chips(){
+  document.querySelectorAll('select[data-c]').forEach(s=>{
+    let box=s.nextElementSibling;
+    if(!box){box=document.createElement('div');box.className='g';s.after(box)}
+    box.innerHTML=[...s.options].filter(o=>o.value!=='').map(o=>`<button type="button" class="sm ${o.value===s.value?'on':''}" data-v="${o.value}">${o.text}</button>`).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const vide=[...s.options].some(o=>o.value==='');
+      s.value=vide&&s.value===b.dataset.v?'':b.dataset.v;chips();
+    });
+  });
+}
+let retrait=null;
+document.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>{
+  retrait=retrait===b.dataset.retirer?null:b.dataset.retirer;
+  document.querySelectorAll('[data-retirer]').forEach(x=>x.textContent=x.dataset.retirer===retrait?'Terminé':'Retirer…');
+  refreshCatalogs();
+});
+function renderChips(containerId,catalog,selectedArr,onToggle,onRemove){
+  $(containerId).innerHTML=catalog.map(label=>{
+    const active=selectedArr.includes(label);
+    return `<button type="button" class="sm ${active?'on':''}" data-v="${esc(label)}">${esc(label)}</button>`;
+  }).join('');
+  $(containerId).querySelectorAll('button').forEach(b=>{
+    const v=b.dataset.v;
+    b.onclick=()=>onRemove&&retrait===containerId?onRemove(v):onToggle(v);
+    if(onRemove&&retrait===containerId){b.classList.add('danger');b.textContent='× '+v}
+  });
+}
+
+function refreshCatalogs(){
+  renderChips(
+    'vetChips',vetCatalog,state.vetements,
+    v=>{state.vetements=state.vetements.includes(v)?state.vetements.filter(x=>x!==v):[...state.vetements,v];refreshCatalogs()},
+    v=>{vetCatalog=vetCatalog.filter(x=>x!==v);state.vetements=state.vetements.filter(x=>x!==v);localStorage.setItem(VET_KEY,JSON.stringify(vetCatalog));refreshCatalogs()}
+  );
+  renderChips(
+    'motChips',motCatalog,state.mots,
+    v=>{
+      if(state.mots.includes(v))state.mots=state.mots.filter(x=>x!==v);
+      else if(state.mots.length<3)state.mots=[...state.mots,v];
+      refreshCatalogs();
+    },
+    v=>{motCatalog=motCatalog.filter(x=>x!==v);state.mots=state.mots.filter(x=>x!==v);localStorage.setItem(MOT_KEY,JSON.stringify(motCatalog));refreshCatalogs()}
+  );
+  renderChips(
+    'flagChips',FLAGS,state.flags,
+    v=>{state.flags=state.flags.includes(v)?state.flags.filter(x=>x!==v):[...state.flags,v];refreshCatalogs()},
+    null
+  );
+}
+
+$('addVet').onclick=()=>{
+  const v=$('newVet').value.trim();if(!v)return;
+  if(!vetCatalog.includes(v)){vetCatalog.push(v);localStorage.setItem(VET_KEY,JSON.stringify(vetCatalog))}
+  if(!state.vetements.includes(v))state.vetements.push(v);
+  $('newVet').value='';refreshCatalogs();
+};
+$('addMot').onclick=()=>{
+  const v=$('newMot').value.trim();if(!v)return;
+  if(!motCatalog.includes(v)){motCatalog.push(v);localStorage.setItem(MOT_KEY,JSON.stringify(motCatalog))}
+  if(!state.mots.includes(v)&&state.mots.length<3)state.mots.push(v);
+  $('newMot').value='';refreshCatalogs();
+};
 
 function addZone(z={}){
   const row=document.createElement('div');
@@ -155,10 +274,68 @@ function addZone(z={}){
   $('zones').appendChild(row);
 }
 
-function askDouble(title,body,fn){
-  pending={title,body,fn,step:1};
-  renderModal();
+const BROUILLON='mire_v5_brouillon';
+const CHAMPS={heureApprox:'heureApprox',garminId:'garmin_id',compagnie:'compagnie',chien:'chien',gels:'gels',cafeine:'cafeine',boisson:'boisson',feeling:'feeling',feelingMeteo:'feeling_meteo',pluieRessenti:'pluie_ressenti',surface:'surface',frein:'frein',fiabilite:'fiabilite',notes:'notes',sport:'sport',gelsNb:'gels_nb'};
+const ECH={diffAttendue:'diff_attendue',diffMoyenne:'diff_moyenne',diffPic:'diff_pic',diffTerrain:'diff_terrain'};
+let phase='avant';
+function setPhase(p){
+  phase=p;$('avant').hidden=p!=='avant';$('apres').hidden=p!=='apres';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $('submitBtn').textContent=p==='avant'?'Enregistrer l’avant':'Terminer la fiche';
 }
+function banner(){
+  const x=editingId&&load().find(e=>e.id===editingId);
+  $('editBanner').classList.toggle('show',!!x);
+  if(x)$('editLabel').textContent=`${x.statut==='avant'?'À compléter':'Modification'} : ${x.date} #${x.ordre}`;
+}
+function fill(x){
+  $('form').reset();editingId=x.id||null;
+  $('date').value=x.date||isoOffset(0);$('ordre').value=String(x.ordre||1);
+  for(const[i,k]of Object.entries(CHAMPS))if(x[k]!=null)$(i).value=x[k];
+  const m=x.matos||{};
+  for(const i of ['sac','batons','ceinture'])$(i).value=m[i]||'non';
+  $('flasquesNb').value=String(m.flasques||0);
+  state={vetements:[...(m.vetements||[])],mots:[...(x.mots||[])],flags:[...(x.flags||[])]};
+  for(const[f,k]of Object.entries(ECH))state[f]=x[k]??null;
+  $('zones').innerHTML='';(x.zones?.length?x.zones:[{}]).forEach(addZone);
+  renderScales();refreshCatalogs();chips();banner();renderDayNav();
+}
+function blank(date){
+  fill({date,compagnie:'solo',chien:'non',fiabilite:'fiable',ordre:Math.min(3,load().filter(x=>x.date===date).length+1)});
+  setPhase('avant');
+}
+function collect(){
+  const old=load().find(x=>x.id===editingId)||{};
+  const e={...old,id:editingId,date:$('date').value,ordre:Number($('ordre').value)};
+  for(const[i,k]of Object.entries(CHAMPS))e[k]=$(i).value.trim()||null;
+  e.matos={sac:$('sac').value,batons:$('batons').value,ceinture:$('ceinture').value,flasques:Number($('flasquesNb').value),vetements:[...state.vetements]};
+  for(const[f,k]of Object.entries(ECH))e[k]=state[f];
+  e.mots=[...state.mots];e.flags=[...state.flags];
+  if(e.diff_attendue&&e.diff_moyenne)e.impression=e.diff_moyenne>e.diff_attendue?'plus_dur':e.diff_moyenne<e.diff_attendue?'moins_entamant':'conforme';
+  e.zones=[...$('zones').querySelectorAll('.zone-row')].map(r=>({label:r.querySelector('.z-lbl').value.trim(),in:r.querySelector('.z-in').value.trim(),out:r.querySelector('.z-out').value.trim()})).filter(z=>z.label||z.in||z.out);
+  return e;
+}
+function brouillon(ev){
+  if(ev.target.closest('#jour,.tabs'))return;
+  setTimeout(()=>{try{localStorage.setItem(BROUILLON,JSON.stringify({e:collect(),phase}))}catch{}});
+}
+['click','input','change'].forEach(t=>$('form').addEventListener(t,brouillon));
+const oublie=()=>localStorage.removeItem(BROUILLON);
+$('cancelEdit').onclick=()=>{oublie();blank($('date').value)};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setPhase(b.dataset.p));
+$('copier').onclick=()=>{
+  const d=load().sort((a,b)=>(b.date+b.ordre).localeCompare(a.date+a.ordre))[0];
+  if(!d){$('status').textContent='Aucune séance à reprendre';return}
+  const m=d.matos||{};
+  for(const i of ['sac','batons','ceinture'])$(i).value=m[i]||'non';
+  $('flasquesNb').value=String(m.flasques||0);state.vetements=[...(m.vetements||[])];refreshCatalogs();chips();
+};
+window.editEntry=id=>{
+  const x=load().find(e=>e.id===id);if(!x)return;
+  fill(x);setPhase('apres');window.scrollTo({top:0,behavior:'smooth'});
+};
+
+function askDouble(title,body,fn){pending={title,body,fn,step:1};renderModal()}
 function renderModal(){
   if(!pending){$('modalRoot').innerHTML='';return}
   $('modalRoot').innerHTML=`<div class="confirm-modal" role="dialog" aria-modal="true">
@@ -181,14 +358,18 @@ function stepConfirm(){
 function renderList(){
   const arr=load();
   if(!arr.length){$('list').innerHTML='<small>Aucune fiche.</small>';return}
-  $('list').innerHTML=arr.slice().reverse().map(x=>`
+  $('list').innerHTML=arr.slice().sort((a,b)=>(b.date+String(b.ordre)).localeCompare(a.date+String(a.ordre))).map(x=>`
     <div class="item">
       <div>
         <strong>${esc(x.date)} #${esc(x.ordre)}</strong>
         <span class="pill ${x.fiabilite==='fiable'?'ok':''}">${esc(x.fiabilite)}</span>
-        <div><small>${esc(x.surface)} · frein: ${esc(x.frein)} · gels: ${esc(x.gels||'—')} · zones: ${(x.zones||[]).length}</small></div>
+        <span class="pill">${esc(x.compagnie||'solo')}${x.chien&&x.chien!=='non'?' · chien':''}</span>
+        <div><small>${x.statut==='avant'?'<b>À compléter</b> · ':''}${esc(x.sport||'séance')} · difficulté ${x.diff_moyenne??'—'}/5</small></div>
       </div>
-      <button type="button" class="sm danger" onclick="delEntry('${esc(x.id)}')">Supprimer</button>
+      <div class="row" style="gap:6px">
+        <button type="button" class="sm" onclick="editEntry('${esc(x.id)}')">Modifier</button>
+        <button type="button" class="sm danger" onclick="delEntry('${esc(x.id)}')">Suppr.</button>
+      </div>
     </div>
   `).join('');
 }
@@ -196,7 +377,8 @@ function renderList(){
 window.delEntry=id=>{
   askDouble('Supprimer cette fiche ?','Double validation requise.',()=>{
     saveAll(load().filter(x=>x.id!==id));
-    renderList();
+    if(editingId===id){oublie();blank($('date').value)}
+    renderList();renderDayNav();
   });
 };
 
@@ -204,36 +386,17 @@ $('addZone').onclick=()=>addZone();
 
 $('form').onsubmit=ev=>{
   ev.preventDefault();
-  const zones=[...$('zones').querySelectorAll('.zone-row')].map(r=>({
-    label:r.querySelector('.z-lbl').value.trim(),
-    in:r.querySelector('.z-in').value.trim(),
-    out:r.querySelector('.z-out').value.trim()
-  })).filter(z=>z.label||z.in||z.out);
-
-  const entry={
-    id:crypto.randomUUID(),
-    date:$('date').value,
-    ordre:Number($('ordre').value),
-    heureApprox:$('heureApprox').value||null,
-    garmin_id:$('garminId').value.trim()||null,
-    gels:$('gels').value.trim(),
-    cafeine:$('cafeine').value,
-    boisson:$('boisson').value.trim(),
-    surface:$('surface').value,
-    frein:$('frein').value,
-    fiabilite:$('fiabilite').value,
-    zones,
-    notes:$('notes').value.trim(),
-    updated_at:new Date().toISOString()
-  };
-  const arr=load();
-  arr.push(entry);
-  saveAll(arr);
-  renderList();
-  ev.target.reset();
-  $('date').valueAsDate=new Date();
-  $('zones').innerHTML='';
-  addZone();
+  const e=collect();
+  e.id=e.id||crypto.randomUUID();
+  e.statut=phase==='apres'||e.statut==='complet'?'complet':'avant';
+  e.updated_at=new Date().toISOString();
+  const arr=load(),i=arr.findIndex(x=>x.id===e.id);
+  if(i>=0)arr[i]=e;else arr.push(e);
+  try{saveAll(arr)}catch{$('status').textContent='Échec de l’enregistrement';return}
+  oublie();renderList();
+  if(e.statut==='avant'){editingId=e.id;banner();renderDayNav();$('status').textContent='Avant enregistré. Bonne séance !'}
+  else{blank(e.date);$('status').textContent='Fiche terminée'}
+  window.scrollTo({top:0,behavior:'smooth'});
 };
 
 function dl(name,content,type){
@@ -243,8 +406,11 @@ function dl(name,content,type){
 }
 $('expJson').onclick=()=>dl('mire_activites.json',JSON.stringify(load(),null,2),'application/json');
 $('expCsv').onclick=()=>{
-  const cols=['id','date','ordre','heureApprox','garmin_id','gels','cafeine','boisson','surface','frein','fiabilite','zones_json','notes'];
-  const lines=[cols.join(','),...load().map(r=>cols.map(c=>`"${String(c==='zones_json'?JSON.stringify(r.zones||[]):(r[c]??'')).replaceAll('"','""')}"`).join(','))];
+  const cols=['id','date','ordre','heureApprox','garmin_id','compagnie','chien','diff_attendue','diff_moyenne','diff_pic','diff_terrain','impression','feeling','feeling_meteo','sol_feeling','pluie_ressenti','humidite_ressenti','flags_json','mots_json','matos_json','gels','cafeine','boisson','surface','frein','fiabilite','zones_json','notes','sport','gels_nb','statut'];
+  const lines=[cols.join(','),...load().map(r=>cols.map(c=>{
+    const val=c==='flags_json'?JSON.stringify(r.flags||[]):c==='mots_json'?JSON.stringify(r.mots||[]):c==='matos_json'?JSON.stringify(r.matos||{}):c==='zones_json'?JSON.stringify(r.zones||[]):(r[c]??'');
+    return `"${String(val).replaceAll('"','""')}"`;
+  }).join(','))];
   dl('mire_activites.csv',lines.join('\n'),'text/csv;charset=utf-8');
 };
 $('impBtn').onclick=()=>$('impFile').click();
@@ -255,15 +421,21 @@ $('impFile').onchange=async ev=>{
     if(!Array.isArray(parsed))throw new Error();
     const map=new Map(load().map(x=>[x.id,x]));
     for(const item of parsed)if(item?.id)map.set(item.id,item);
-    saveAll([...map.values()]);
-    renderList();
+    saveAll([...map.values()]);renderList();renderDayNav();
   }catch{$('status').textContent='Import JSON invalide'}
   ev.target.value='';
 };
 
-$('date').valueAsDate=new Date();
-addZone();
 renderList();
+let br=null;try{br=JSON.parse(localStorage.getItem(BROUILLON))}catch{}
+if(br?.e){fill(br.e);setPhase(br.phase)}else{blank(isoOffset(0));setDate(isoOffset(0))}
+</script>
+<script>
+{let defile=0,bloque=false;addEventListener('scroll',()=>defile=Date.now(),{passive:true});
+addEventListener('touchstart',()=>bloque=Date.now()-defile<120,{passive:true,capture:true});
+addEventListener('click',ev=>{if(bloque){ev.preventDefault();ev.stopPropagation();bloque=false}},true);
+const b=document.createElement('button');b.type='button';b.className='edit-ui';b.textContent='✎ Personnaliser / supprimer';
+b.onclick=()=>{b.textContent=document.body.classList.toggle('edit')?'✓ Terminé':'✎ Personnaliser / supprimer'};document.body.append(b)}
 </script>
 </body>
 </html>

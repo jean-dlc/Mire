@@ -68,6 +68,27 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 .confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
 .confirm-card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;max-width:400px;width:100%}
 </style>
+<style id="ui">
+body{padding:14px 16px calc(100px + env(safe-area-inset-bottom));background:radial-gradient(120% 30% at 50% 0,color-mix(in srgb,var(--a) 14%,transparent),transparent),var(--bg);background-attachment:fixed}
+section{border-radius:20px;padding:18px 16px;margin-top:16px;border:0;box-shadow:0 8px 24px -16px rgba(0,30,20,.35)}
+section h2{font-size:17px;letter-spacing:-.01em}
+section.meal-card,section.meal-card.open{border:0;border-left:4px solid var(--l)}section.meal-card.filled{border-left-color:var(--a)}
+button{min-height:44px;border-radius:14px;transition:transform .12s,background .2s}button:active{transform:scale(.95)}
+button.sm{min-height:38px}button.on{box-shadow:0 6px 14px -8px var(--a);font-weight:650}
+.g{gap:10px;margin-top:12px}.g10{gap:8px}
+.g>button{border-radius:999px;padding-inline:15px}
+.time-presets,.time-chips>.row{display:none}.time-btn{min-height:40px;min-width:40px}
+body:not(.edit) :is([onclick^="toggleMgr("],[onclick^="resetNutrition"],[onclick^="removeGene"],[onclick^="deleteTest"],[onclick^="delEntry"],[data-retirer],.add){display:none}
+body.edit .time-presets{display:flex}
+.edit-ui{display:block;margin:22px auto 0;background:none;border:1px dashed var(--l);color:var(--m)}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--s);border-top:1px solid var(--l);z-index:30;gap:4px}
+#nav button{border:0;font-size:13px;padding:6px 2px;min-height:50px}
+#hero{margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 65%,#1b4f9c));color:var(--on)}
+#hero b{font-size:22px}.pas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pas span{font-size:12px;font-weight:600;opacity:.6;border-top:5px solid currentColor;padding-top:4px}.pas span.ok{opacity:1}
+a.lien{display:block;text-align:center;margin-top:16px;padding:15px;border-radius:16px;background:var(--s);color:var(--a);font-weight:700;text-decoration:none}
+.tests #nav,.tests #hero,.tests #data{display:none}
+@media(prefers-reduced-motion:no-preference){main.entre{animation:entre .3s ease}@keyframes entre{from{opacity:0;transform:translateY(10px)}}}
+</style>
 </head>
 <body>
 <header>
@@ -85,10 +106,10 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
    <a class="row" href="./index.html" style="text-decoration:none;color:var(--a);font-weight:600">← Hub</a>
 </header>
 <small id="status"></small>
+<div id="hero"></div>
 <nav id="nav"></nav>
 <main id="main"></main>
-<section>
-<h2>Données & Exports</h2>
+<details id="data"><summary>Données & exports</summary><section>
 <div class="g">
 <select id="expMonth" aria-label="Mois à exporter"></select>
 <button type="button" onclick="exp('json')">Exporter ce mois (JSON)</button>
@@ -103,7 +124,7 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 <small>Import direct dans la base locale + affichage immédiat. Stockage : <code>mire_v5</code>.</small>
 <div id="perso"></div>
 <div id="hist"></div>
-</section>
+</section></details>
 <div id="overlayRoot"></div>
 <div id="modalRoot"></div>
 
@@ -333,7 +354,7 @@ function deleteTest(kind){
   );
 }
 
-let step=0,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null,testGen=0;
+let step=4,e,T=null,R=null,P=null,overlayMode=null,cdTimer=null,cdLeft=0,cdNext=null,waitTimer=null,tapTimer=null,testGen=0;
 const today=()=>new Date().toLocaleDateString('sv');
 function shiftDay(delta){
   const base=e?.date||today();
@@ -364,8 +385,7 @@ function migrateEntry(raw,d){
 }
 function openDay(d){
   $('date').value=d;e=migrateEntry(load()[d],d);closeOverlay();$('status').textContent='';
-  const filledKeys=Object.keys(MEALS).filter(k=>mealSummary(e.meals[k]));
-  openMeals=filledKeys.length?new Set(filledKeys):new Set(['petit_dej','dejeuner']);
+  const h=new Date().getHours();openMeals=new Set([h<11?'petit_dej':h<16?'dejeuner':'diner']);
   render();
 }
 
@@ -704,6 +724,7 @@ const label10=(k,v)=>{
   const near=keys.reduce((p,c)=>Math.abs(c-v)<Math.abs(p-v)?c:p,keys[0]??v);
   return `${v}/10 (repère ${near} : ${a?.[near]?.split(' — ')[0]||''})`;
 };
+let genesHtml='';
 const notes=()=>{
   const blocks=Object.entries(SCORES_10).map(([k,lbl])=>{
     const cur=e.echelles?.[k];
@@ -744,7 +765,8 @@ const notes=()=>{
     <div style="margin-top:8px">${genesList||'<small>Aucune gêne notée aujourd’hui.</small>'}</div>
   </section>`;
 
-  return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`+genesSection;
+  genesHtml=genesSection;
+  return blocks+`<section><h2>Courbatures <small>(1–5)</small></h2>${cBtns}</section>`;
 };
 
 function renderHiddenSection(){
@@ -790,12 +812,17 @@ function mealSummary(x){
 
 function render(){
   const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
-  $('nav').innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i==step?'on':''}" onclick="setStep(${i})">${s}</button>`).join('');
+  $('nav').innerHTML=[[4,'⚡<br>Au fil du jour'],[0,'🍽<br>Repas'],[1,'🌿<br>Journée'],[2,'★<br>Bilan']].map(([i,t])=>`<button type="button" class="${i==step?'on':''}" onclick="setStep(${i})">${t}</button>`).join('');
   let h='';
   const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`+(k==='cafes'?renderDrinkHours('cafe_heures','Café'):'')+(k==='alcool_verres'?renderDrinkHours('alcool_heures','Verre'):'')).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
+  if(step==4){notes();h=counters+'<section>'+'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button type="button" class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
+      +chips(SIESTE,k=>e.sieste==k,k=>`setf('sieste','${k}')`)
+      +renderSectionManager('siestes','Ajouter un moment de sieste')
+      +(e.sieste?'<small>Durée de la sieste</small>'+chips(DUREE,k=>e.duree_sieste==k,k=>`setf('duree_sieste','${k}')`):'')
+      +renderSectionManager('durees_sieste','Ajouter une durée (ex. 40 min)')+'</section>'+genesHtml}
   if(step==0){
-    const toolbar=`<div class="row" style="margin-top:10px"><small>Repas (swipe ←/→ pour changer d’onglet)</small><div class="row"><button type="button" class="sm" onclick="setAllMeals(true)">Tout déplier</button><button type="button" class="sm" onclick="setAllMeals(false)">Tout réduire</button></div></div>`;
-    h=counters+toolbar+Object.entries(MEALS).map(([m,label])=>{
+    const toolbar=`<div class="row" style="margin-top:10px"><small>Tes repas</small><div class="row"><button type="button" class="sm" onclick="setAllMeals(true)">Tout déplier</button><button type="button" class="sm" onclick="setAllMeals(false)">Tout réduire</button></div></div>`;
+    h=toolbar+Object.entries(MEALS).map(([m,label])=>{
       const x=e.meals[m]||{portions:{},items:[]};
       const sum=mealSummary(x);
       const isOpen=openMeals.has(m);
@@ -838,11 +865,6 @@ function render(){
       +'<div class="row"><h2>Type de journée</h2><button type="button" class="sm" onclick="toggleMgr(\'types_jour\')">Modifier</button></div>'
       +chips(TYPE_JOUR,k=>e.type_jour==k,k=>`setf('type_jour','${k}')`)
       +renderSectionManager('types_jour','Ajouter un type de journée')
-      +'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button type="button" class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
-      +chips(SIESTE,k=>e.sieste==k,k=>`setf('sieste','${k}')`)
-      +renderSectionManager('siestes','Ajouter un moment de sieste')
-      +(e.sieste?'<small>Durée de la sieste</small>'+chips(DUREE,k=>e.duree_sieste==k,k=>`setf('duree_sieste','${k}')`):'')
-      +renderSectionManager('durees_sieste','Ajouter une durée (ex. 40 min)')
       +'</section>'
     +'<section><h2>Activité non enregistrée</h2>'+`<input type="text" placeholder="ex. volley entre amis" value="${esc(sp.nom)}" onchange="sport('nom',this.value)">`+chips(DUREE,k=>sp.duree_min==k,k=>`sport('duree_min','${k}')`)+'<small>Effort : 1 très facile, 5 dur, 10 maximal</small>'+chips(Object.fromEntries([1,2,3,4,5,6,7,8,9,10].map(i=>[i,i])),k=>sp.effort==k,k=>`sport('effort',${k})`)+'</section>'
     +'<section><div class="row"><h2>Ce que tu as fait (journée)</h2><button type="button" class="sm" onclick="toggleMgr(\'activites\')">Modifier</button></div>'+chips(TAGS,k=>e.tags.includes(k),k=>`flip(e.tags,'${k}')`)+renderSectionManager('activites','Ajouter une activité')+'</section>'
@@ -858,35 +880,23 @@ function render(){
     +'<section><div class="row"><h2>Temps de réaction</h2>'+(rVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'reaction\')">Supprimer</button>`:'')+'</div>'+(rVal!=null?`<p>${rVal} ms${rMode==='ancrage_fixe'?' (point fixe)':''}${rHeure?' · '+rHeure:''}</p>`:'<small>5 essais. Pose le doigt sur le point fixe, attends le vert, puis lève.</small>')+'<div class="g"><button type="button" onclick="react()">Start</button></div></section>'
     +'<section><div class="row"><h2>Tapping 10 s</h2>'+(tVal!=null?`<button type="button" class="sm danger" onclick="deleteTest(\'tapping\')">Supprimer</button>`:'')+'</div>'+(tVal!=null?`<p>${tVal} appuis${tHeure?' · '+tHeure:''}</p>`:'<small>Appuie le plus vite possible pendant 10 s.</small>')+'<div class="g"><button type="button" onclick="tapping()">Start</button></div></section>';
   }
-  $('main').innerHTML=h;
+  if(step==2)h+='<a class="lien" href="./tests.html">⚡ Faire les tests du jour →</a>';
+  $('main').innerHTML=h;hero();
   $('perso').innerHTML=renderHiddenSection();
   for(const t of ouverts){const el=document.querySelector(`details[data-t="${t}"]`);if(el)el.open=true}
 }
 
 function setStep(i){
-  step=Math.min(STEPS.length-1,Math.max(0,i));
-  render();
-  $('nav').scrollIntoView({behavior:'smooth',block:'nearest'});
+  step=i;render();scrollTo(0,0);
+  const m=$('main');m.classList.remove('entre');void m.offsetWidth;m.classList.add('entre');
 }
-
-/* Swipe tactile pour passer de Repas -> Journée -> Notes -> Tests */
-let swipeStart=null;
-$('main').addEventListener('touchstart',ev=>{
-  if(overlayMode||pendingConfirm||ev.touches.length!==1)return;
-  if(ev.target.closest('input,textarea,select,.big-pad,.time-chips'))return;
-  const t=ev.touches[0];
-  swipeStart={x:t.clientX,y:t.clientY};
-},{passive:true});
-$('main').addEventListener('touchend',ev=>{
-  if(!swipeStart||overlayMode||pendingConfirm)return;
-  const t=ev.changedTouches[0];
-  const dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;
-  swipeStart=null;
-  if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.15)return;
-  if(dx<0 && step<STEPS.length-1)setStep(step+1);
-  else if(dx>0 && step>0)setStep(step-1);
-},{passive:true});
-$('main').addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
+function hero(){
+  const all=load(),plein=d=>all[d]&&resumeJour(all[d])!=='vide';
+  const d=new Date();if(!plein(today()))d.setDate(d.getDate()-1);
+  let n=0;while(plein(d.toLocaleDateString('sv'))){n++;d.setDate(d.getDate()-1)}
+  const pas=[['Repas',Object.values(e.meals).some(mealSummary)],['Journée',!!e.type_jour],['Bilan',Object.keys(e.echelles||{}).length>=6]];
+  $('hero').innerHTML=`<b>${n?'🔥 '+n+' jour'+(n>1?'s':'')+' de suite':'Nouvelle série à lancer'}</b><div class="pas">${pas.map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${t}</span>`).join('')}</div>`;
+}
 
 function resumeJour(x){
   if(!x)return '';
@@ -984,6 +994,13 @@ applique();
 openDay(today());
 refreshMonths();
 hist();
+</script>
+<script>
+{let defile=0,bloque=false;addEventListener('scroll',()=>defile=Date.now(),{passive:true});
+addEventListener('touchstart',()=>bloque=Date.now()-defile<120,{passive:true,capture:true});
+addEventListener('click',ev=>{if(bloque){ev.preventDefault();ev.stopPropagation();bloque=false}},true);
+const b=document.createElement('button');b.type='button';b.className='edit-ui';b.textContent='✎ Personnaliser / supprimer';
+b.onclick=()=>{b.textContent=document.body.classList.toggle('edit')?'✓ Terminé':'✎ Personnaliser / supprimer'};document.body.append(b)}
 </script>
 </body>
 </html>
