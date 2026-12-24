@@ -62,7 +62,8 @@ small{color:var(--m)}summary{color:var(--a);margin:8px 0;cursor:pointer}.i{font-
 .countdown{font-size:72px;font-weight:800;line-height:1;text-align:center;padding:44px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--l)}
 .stroop-word{background:#111;font-size:clamp(32px,10vw,46px);font-weight:800;padding:34px 12px;border-radius:12px;text-align:center;letter-spacing:2px}
 .stroop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stroop-grid button{min-height:60px;font-size:16px;font-weight:600}
+.stroop-grid button{min-height:60px;font-size:16px;font-weight:600;position:relative;overflow:hidden}
+.stroop-grid button.bande::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--band,#888)}
 .big-pad{width:100%;min-height:220px;height:min(44dvh,280px);font-size:22px;font-weight:700;border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px}
 .anchor-dot{width:88px;height:88px;border-radius:999px;border:3px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;letter-spacing:.5px}
 .confirm-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -524,12 +525,13 @@ function closeOverlay(){
   render();
 }
 
-function startCountdown(mode,onDone){
+function startCountdown(mode,onDone,labelOverride=''){
   clearTestTimers();
   const gen=testGen;
   overlayMode='countdown';
   cdLeft=3;
-  cdNext={mode,label:mode==='stroop'?'Stroop':mode==='react'?'Réaction':'Tapping'};
+  const baseLabel=mode==='stroop'?'Stroop':mode==='react'?'Réaction':'Tapping';
+  cdNext={mode,label:labelOverride||baseLabel};
   renderOverlay();
   cdTimer=setInterval(()=>{
     if(gen!==testGen)return;
@@ -543,14 +545,17 @@ function startCountdown(mode,onDone){
   },1000);
 }
 
-function stroop(){
+function startStroop(variante){
+  const v=variante==='bande_btn'?'bande_btn':'classique';
   startCountdown('stroop',gen=>{
     if(gen!==testGen)return;
-    T={n:0,err:0,rt:[],gen};
+    T={n:0,err:0,rt:[],variante:v,gen};
     overlayMode='stroop';
     trial();
-  });
+  },v==='bande_btn'?'Stroop (bande btn)':'Stroop');
 }
+function stroop(){startStroop('classique')}
+function stroopBande(){startStroop('bande_btn')}
 function trial(){
   if(!T||T.gen!==testGen)return;
   const k=Object.keys(COL);
@@ -568,7 +573,8 @@ function answer(c){
   c==T.ink?T.rt.push(d):T.err++;
   if(++T.n<40)return trial();
   const r=T.rt.sort((a,b)=>a-b);
-  e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,heure:nowHM()};mesure('stroop',e.stroop);
+  e.stroop={temps_median_ms:r.length?Math.round(r[r.length>>1]):null,erreurs:T.err,variante:T.variante||'classique',heure:nowHM()};
+  mesure('stroop',e.stroop);
   save();
   closeOverlay();
 }
@@ -697,11 +703,12 @@ function renderOverlay(){
       <p class="overlay-sub">Départ dans ${cdLeft} s…</p>
     </div></div>`;
   }else if(overlayMode==='stroop'&&T){
+    const isBand=T.variante==='bande_btn';
     root.innerHTML=`<div class="overlay"><div class="overlay-box">
-      <div class="row"><strong>Stroop</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
+      <div class="row"><strong>Stroop${isBand?' · bande btn':''}</strong><button type="button" class="sm" onclick="closeOverlay()">Quitter</button></div>
       <p class="overlay-sub">Essai ${T.n+1} / 40 — couleur de l’encre</p>
       <div class="stroop-word" style="color:${COL[T.ink]}">${T.word}</div>
-      <div class="stroop-grid">${Object.keys(COL).map(c=>`<button type="button" onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
+      <div class="stroop-grid">${Object.keys(COL).map(c=>`<button type="button" class="${isBand?'bande':''}" style="--band:${COL[c]}" onpointerdown="answer('${c}')">${c.toLowerCase()}</button>`).join('')}</div>
     </div></div>`;
   }else if(overlayMode==='react'&&R){
     let bg='var(--s)',fg='var(--t)',title='POSE LE DOIGT',sub='Maintiens appuyé sur le point fixe';
@@ -746,9 +753,10 @@ if(d)e[t]=d;else delete e[t];
 if(t==='reaction'){d?e.reaction_ms=d.temps_median_ms:delete e.reaction_ms}
 if(t==='tapping'){d?e.tapping_10s=d.appuis:delete e.tapping_10s}
 save();render()})}
+const fmtStroop=x=>`${x.temps_median_ms} ms, ${x.erreurs} erreur(s)${x.variante==='bande_btn'?' · bande btn':' · classique'}`;
 const TESTS=[
 ['hooper','Indice de Hooper','4 questions, au réveil.','hooper',x=>`${x.total}/28 · sommeil ${x.sommeil}, fatigue ${x.fatigue}, stress ${x.stress}, courbatures ${x.courbatures}`],
-['stroop','Test de Stroop','40 essais. Touche la couleur de l’encre.','stroop',x=>`${x.temps_median_ms} ms, ${x.erreurs} erreur(s)`],
+['stroop','Test de Stroop','40 essais. Touche la couleur de l’encre.','stroop',fmtStroop],
 ['reaction','Temps de réaction','5 essais. Pose le doigt, attends le vert, lève.','react',x=>`${x.temps_median_ms} ms`],
 ['tapping','Tapping 10 s','Appuie le plus vite possible.','tapping',x=>`${x.appuis} appuis`]];
 const INFO_HOOPER=`<details data-t="ih"><summary>ⓘ Comprendre et interpréter</summary><div class="i">${list([
@@ -757,7 +765,12 @@ const INFO_HOOPER=`<details data-t="ih"><summary>ⓘ Comprendre et interpréter<
 'Pour graduer : 4 est ton jour ordinaire. Réserve 1 et 7 aux extrêmes, et juge chaque question séparément.',
 'Il n’y a pas de seuil officiel valable pour tous : compare-toi à ta moyenne, après une à deux semaines de saisies au réveil.',
 'Une hausse isolée dit peu. Plusieurs jours nettement au-dessus de ton habitude méritent d’alléger et de surveiller.'])}</div></details>`;
-const carte=([t,titre,aide,fn,fmt])=>`<section><h2>${titre}</h2><small>${aide}</small>${t==='hooper'?INFO_HOOPER:''}<div class="g"><button type="button" class="on" onclick="${fn}()">Start</button></div>${(e.mesures?.[t]||[]).map((x,i)=>`<div class="mgr-item"><span><small>${x.date} · ${x.heure||'–'}</small><br>${fmt(x)}</span><button type="button" class="sm danger" aria-label="Supprimer" onclick="supprimeMesure('${t}',${i})">×</button></div>`).join('')}</section>`;
+const carte=([t,titre,aide,fn,fmt])=>{
+  const btns=t==='stroop'
+    ? `<button type="button" class="on" onclick="stroop()">Start</button><button type="button" onclick="stroopBande()">Start (bande btn)</button>`
+    : `<button type="button" class="on" onclick="${fn}()">Start</button>`;
+  return `<section><h2>${titre}</h2><small>${aide}</small>${t==='hooper'?INFO_HOOPER:''}<div class="g">${btns}</div>${(e.mesures?.[t]||[]).map((x,i)=>`<div class="mgr-item"><span><small>${x.date} · ${x.heure||'–'}</small><br>${fmt(x)}</span><button type="button" class="sm danger" aria-label="Supprimer" onclick="supprimeMesure('${t}',${i})">×</button></div>`).join('')}</section>`;
+};
 const notes=()=>{
   const blocks=Object.entries(SCORES_10).filter(([k])=>k!=='sommeil'&&k!=='fatigue').map(([k,lbl])=>{
     const cur=e.echelles?.[k];
@@ -847,7 +860,7 @@ function render(){
   const ouverts=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.t);
   $('nav').innerHTML=[[4,'⚡<br>Au fil du jour'],[0,'🍽<br>Repas'],[1,'🌿<br>Journée'],[2,'★<br>Bilan']].map(([i,t])=>`<button type="button" class="${i==step?'on':''}" onclick="setStep(${i})">${t}</button>`).join('');
   let h='';
-  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`+(k==='cafes'?renderDrinkHours('cafe_heures','Café'):'')+(k==='alcool_verres'?renderDrinkHours('alcool_heures','Verre'):'')).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
+  const counters='<section><div class="row"><h2>Boissons, toute la journée</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'boissons\')">Modifier</button><button type="button" class="sm danger" onclick="resetNutrition(\'all\')">Reset nutrition</button></div></div>'+Object.entries(COUNT).map(([k,[n,s]])=>`<div class="row" style="margin:6px 0"><span>${n}</span><span><button type="button" onclick="count('${k}',-${s})">−</button> <b>${e.counters[k]??'–'}</b> <button type="button" onclick="count('${k}',${s})">+</button></span></div>`+(k==='cafes'?renderDrinkHours('cafe_heures','Café'):'')+(k==='alcool_verres'?renderDrinkHours('alcool_verres','Verre'):'')).join('')+renderSectionManager('boissons','Autre boisson')+'</section>';
   if(step==4){notes();h=counters+'<section>'+'<div class="row" style="margin-top:12px"><h2>Sieste</h2><div class="row"><button type="button" class="sm" onclick="toggleMgr(\'siestes\')">Modifier</button><button type="button" class="sm" onclick="toggleMgr(\'durees_sieste\')">Durée</button></div></div>'
       +chips(SIESTE,k=>e.sieste==k,k=>`setf('sieste','${k}')`)
       +renderSectionManager('siestes','Ajouter un moment de sieste')
