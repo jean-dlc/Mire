@@ -631,8 +631,11 @@ function react() {
 function recordReactionEarly(c) {
   clearTimeout(waitTimer);
   const isWarmup = c.warmup.length < REACT_WARMUP_TRIALS;
-  c.anticipations = (c.anticipations || 0) + 1;
-  if (isWarmup) c.warmupAnticipations = (c.warmupAnticipations || 0) + 1;
+  if (isWarmup) {
+    c.warmupAnticipations = (c.warmupAnticipations || 0) + 1;
+  } else {
+    c.anticipations = (c.anticipations || 0) + 1;
+  }
   c.phase = 'early';
   c.early = true;
   renderOverlay();
@@ -709,15 +712,16 @@ function reactUp() {
     clearTestTimers();
     const sorted = [...c.n].sort((a, b) => a - b);
     const med = sorted[Math.floor(sorted.length / 2)]; // 8e valeur sur 15
-    const erreurs = c.anticipations || 0;
+    const anticipations = c.anticipations || 0;
+    const anticipationsEchauffement = c.warmupAnticipations || 0;
     e.reaction = {
       temps_median_ms: med,
       n_essais: REACT_MEASURED_TRIALS,
       echauffement_essais: REACT_WARMUP_TRIALS,
       echauffement_ms: c.warmup,
-      anticipations: erreurs,
-      anticipations_echauffement: c.warmupAnticipations || 0,
-      erreurs,
+      anticipations,
+      anticipations_echauffement: anticipationsEchauffement,
+      erreurs: anticipations,
       heure: nowHM(),
       mode: 'ancrage_fixe'
     };
